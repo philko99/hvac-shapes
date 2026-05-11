@@ -1,13 +1,19 @@
-% HLK-Komponenten für TikZ/PGF
-% Shapes für HLK-Anlagen-Schemata
+% hvac-shapes -- TikZ shapes for HVAC system diagrams
+% Copyright 2025 Philipp Kopp
+% SPDX-License-Identifier: LPPL-1.3c
 
 \NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hvac-shapes}[2025/11/19 v0.1 HVAC Component Shapes for TikZ]
+
+\RequirePackage{tikz}
+\RequirePackage{pgf}
+\usetikzlibrary{shapes.geometric}
+\usetikzlibrary{arrows.meta}
 
 % ============================================================================
-% Hilfskommandos für Shapes
+% BASE STYLE
 % ============================================================================
 
-% Standard-Linienstärke
 \tikzset{
     hvac/.style={
             draw,
@@ -18,8 +24,11 @@
 }
 
 % ============================================================================
-% SHAPE: Taschenfilter (diagonales Zickzack)
+% VENTILATION SHAPES
 % ============================================================================
+
+% SHAPE: Taschenfilter (diagonales Zickzack)
+% ----------------------------------------------------------------------------
 \pgfdeclareshape{hvac filter}{
     \inheritsavedanchors[from=rectangle]
     \inheritanchorborder[from=rectangle]
@@ -81,18 +90,9 @@
         \pgfusepath{draw}
     }
 }
-\ProvidesPackage{hvac-shapes}[2025/11/19 HVAC Component Shapes for TikZ]
 
-\RequirePackage{tikz}
-\RequirePackage{pgf}
-
-\usetikzlibrary{shapes.geometric}
-\usetikzlibrary{arrows.meta}
-
-
-% ============================================================================
 % SHAPE: Feuchtigkeitsentferner
-% ============================================================================
+% ----------------------------------------------------------------------------
 \pgfdeclareshape{hvac moisture remover}{
     % Geerbte Anchors
     \inheritsavedanchors[from=rectangle]
@@ -148,9 +148,8 @@
     }
 }
 
-% ============================================================================
 % SHAPE: Schalldämpfer
-% ============================================================================
+% ----------------------------------------------------------------------------
 \pgfdeclareshape{hvac silencer}{
     \inheritsavedanchors[from=rectangle]
     \inheritanchorborder[from=rectangle]
@@ -202,9 +201,8 @@
     }
 }
 
-% ============================================================================
 % SHAPE: Muffler
-% ============================================================================
+% ----------------------------------------------------------------------------
 \pgfdeclareshape{hvac muffler}{
     \inheritsavedanchors[from=rectangle]
     \inheritanchorborder[from=rectangle]
@@ -253,9 +251,8 @@
     }
 }
 
-% ============================================================================
 % SHAPE: Kreuzstromwärmetauscher
-% ============================================================================
+% ----------------------------------------------------------------------------
 \pgfdeclareshape{hvac heat exchanger}{
     \inheritsavedanchors[from=rectangle]
     \inheritanchorborder[from=rectangle]
@@ -353,9 +350,8 @@
     }
 }
 
-% ============================================================================
 % SHAPE: Erhitzer
-% ============================================================================
+% ----------------------------------------------------------------------------
 \pgfdeclareshape{hvac heater}{
     \inheritsavedanchors[from=rectangle]
     \inheritanchorborder[from=rectangle]
@@ -418,9 +414,8 @@
     }
 }
 
-% ============================================================================
 % SHAPE: Ventilator
-% ============================================================================
+% ----------------------------------------------------------------------------
 \pgfdeclareshape{hvac fan}{
     \inheritsavedanchors[from=rectangle]
     \inheritanchorborder[from=rectangle]
@@ -470,9 +465,8 @@
     }
 }
 
-% ============================================================================
 % SHAPE: Flexibler Anschluss
-% ============================================================================
+% ----------------------------------------------------------------------------
 \pgfdeclareshape{hvac flexible}{
     \inheritsavedanchors[from=rectangle]
     \inheritanchorborder[from=rectangle]
@@ -526,7 +520,7 @@
 }
 
 % ============================================================================
-% Kanal-Stile
+% DUCT STYLES
 % ============================================================================
 
 % Einfacher Kanal
@@ -556,5 +550,9 @@
             -
         }
 }
+
+% ============================================================================
+% HEATING SHAPES
+% ============================================================================
 
 \endinput
