@@ -1,9 +1,12 @@
 # Changelog
 
-All notable changes to `hvac-shapes` are documented here.
+All notable changes to `hvactikz` (formerly `hvac-shapes`) are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
+
+### Changed
+- Renamed package from `hvac-shapes` to `hvactikz`
 
 ### Added
 - Ventilation shapes: `hvac cooler`, `hvac humidifier`, `hvac damper`,
@@ -11,7 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Heating shapes: `hvac heat pump`, `hvac boiler`, `hvac buffer tank`,
   `hvac pump`, `hvac mixing valve`, `hvac shutoff valve`, `hvac radiator`,
   `hvac heat meter`, `hvac expansion vessel`
-- Package documentation (`doc/hvac-shapes-doc.tex`)
+- Package documentation (`doc/hvactikz-doc.tex`)
 - Example diagrams (`example/hvac-lueftung.tex`, `example/hvac-heizung.tex`)
 - LPPL 1.3c license
 - Makefile for building documentation and examples

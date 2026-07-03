@@ -3,8 +3,8 @@
 all: doc examples
 
 doc:
-	cd doc && pdflatex -interaction=nonstopmode hvac-shapes-doc.tex \
-	         && pdflatex -interaction=nonstopmode hvac-shapes-doc.tex
+	cd doc && pdflatex -interaction=nonstopmode hvactikz-doc.tex \
+	         && pdflatex -interaction=nonstopmode hvactikz-doc.tex
 
 examples:
 	cd example && pdflatex -interaction=nonstopmode hvac-lueftung.tex
@@ -16,4 +16,4 @@ clean:
 	          -o -name "*.synctex.gz" \) -delete
 
 distclean: clean
-	rm -f doc/hvac-shapes-doc.pdf example/hvac-lueftung.pdf example/hvac-heizung.pdf
+	rm -f doc/hvactikz-doc.pdf example/hvac-lueftung.pdf example/hvac-heizung.pdf
