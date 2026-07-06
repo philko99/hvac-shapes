@@ -4,8 +4,8 @@
 % Naming convention: see hvactikz-ventilation.code.tex. Symbols below were
 % redrawn from ISO 14617-2's functional description, not traced from the
 % standard (see CONTRIBUTING.md). Still missing from this module: mixing
-% valve, radiator, heat meter, buffer tank (none have a clean single-entry
-% ISO 14617-2 match -- see doc/symbol-backlog.md) and pump (ISO match exists
+% valve, heat meter, buffer tank (none have a clean single-entry ISO
+% 14617-2 match -- see doc/symbol-backlog.md) and pump (ISO match exists
 % but not yet drawn).
 
 % SHAPE: Wärmepumpe
@@ -245,6 +245,68 @@
             hvac,
             shape=hvac expansion vessel,
             minimum width=1\hvactikzunit,
+            minimum height=2\hvactikzunit,
+        }
+}
+
+% SHAPE: Heizkörper
+% ----------------------------------------------------------------------------
+% Reference: ISO 14617-2 "Two pipelines (inlet and outlet) connected to a
+% heat exchanger or heating radiator", Entry 4.6.3.3, GSD X349, p.26: no
+% standalone radiator pictogram exists -- ISO reuses the generic coil (see
+% \hvactikz@coilpath in hvactikz-ventilation.code.tex) fed by a twin dashed
+% supply/return pipe pair. No theta-arrow here (unlike heater/cooler): the
+% twin-pipe connection is itself what distinguishes this from a plain
+% heat exchanger box.
+\pgfdeclareshape{hvac radiator}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \backgroundpath{
+        \pgf@process{\southwest}%
+        \hvactikz@xa=\pgf@x%
+        \hvactikz@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \hvactikz@xb=\pgf@x%
+        \hvactikz@yb=\pgf@y%
+        \hvactikz@xc=\hvactikz@xb%
+        \advance\hvactikz@xc by -\hvactikz@xa%
+        \hvactikz@yc=\hvactikz@yb%
+        \advance\hvactikz@yc by -\hvactikz@ya%
+
+        % Coil-Box in der unteren Hälfte
+        \pgfpathrectanglecorners{\pgfpoint{\hvactikz@xa}{\hvactikz@ya}}{\pgfpoint{\hvactikz@xb}{\hvactikz@ya+0.5\hvactikz@yc}}
+        \pgf@xa=\hvactikz@xa%
+        \pgf@ya=\hvactikz@ya%
+        \pgf@xc=\hvactikz@xc%
+        \pgf@yc=0.5\hvactikz@yc%
+        \hvactikz@coilpath
+        \pgfusepath{draw}
+
+        % Vor-/Rücklauf: gestrichelte Doppelleitung von oben
+        \pgfsetdash{{2pt}{2pt}}{0pt}
+        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.3\hvactikz@xc}{\hvactikz@yb}}
+        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.3\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}
+        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.7\hvactikz@xc}{\hvactikz@yb}}
+        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.7\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}
+        \pgfusepath{draw}
+        \pgfsetdash{}{0pt}
+    }
+}
+\tikzset{
+    hvac radiator/.style={
+            hvac,
+            shape=hvac radiator,
+            minimum width=1.5\hvactikzunit,
             minimum height=2\hvactikzunit,
         }
 }

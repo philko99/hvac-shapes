@@ -34,11 +34,11 @@ settable via the \texttt{/hvactikz/unit} key (default \texttt{1cm}):
 \node[hvac filter]                       (f)  {};
 \node[hvac moisture remover, right=of f] (m)  {};
 \node[hvac silencer,         right=of m] (s)  {};
-\node[hvac muffler,          right=of s] (mf) {};
 
 \node[hvac heat exchanger, below=of f]   (h)  {};
 \node[hvac heater,         right=of h]   (ht) {};
-\node[hvac fan,            right=of ht]  (fn) {};
+\node[hvac cooler,         right=of ht]  (co) {};
+\node[hvac fan,            right=of co]  (fn) {};
 \node[hvac flexible,       right=of fn]  (fl) {};
 
 \node[hvac humidifier, below=2.5cm of h] (hu) {};
@@ -47,9 +47,9 @@ settable via the \texttt{/hvactikz/unit} key (default \texttt{1cm}):
 \node[below=0.6cm of f,  font=\small]  {\texttt{hvac filter}};
 \node[below=0.6cm of m,  font=\small]  {\texttt{hvac moisture remover}};
 \node[below=0.6cm of s,  font=\small]  {\texttt{hvac silencer}};
-\node[below=0.6cm of mf, font=\small]  {\texttt{hvac muffler}};
 \node[below=0.6cm of h,  font=\small]  {\texttt{hvac heat exchanger}};
 \node[below=0.6cm of ht, font=\small]  {\texttt{hvac heater}};
+\node[below=0.6cm of co, font=\small]  {\texttt{hvac cooler}};
 \node[below=0.6cm of fn, font=\small]  {\texttt{hvac fan}};
 \node[below=0.6cm of fl, font=\small]  {\texttt{hvac flexible}};
 \node[below=0.6cm of hu, font=\small]  {\texttt{hvac humidifier}};
@@ -79,17 +79,19 @@ shapes:
 \node[hvac boiler,         right=of hpp]       (bo)  {};
 \node[hvac shutoff valve,  right=of bo]        (so)  {};
 \node[hvac expansion vessel, right=2.5cm of so] (ev)  {};
+\node[hvac radiator, right=2.5cm of ev]        (ra)  {};
 
 \node[below=0.6cm of hpp, font=\small] {\texttt{hvac heat pump}};
 \node[below=0.6cm of bo,  font=\small] {\texttt{hvac boiler}};
 \node[below=0.6cm of so,  font=\small] {\texttt{hvac shutoff valve}};
 \node[below=0.6cm of ev,  font=\small] {\texttt{hvac expansion vessel}};
+\node[below=0.6cm of ra,  font=\small] {\texttt{hvac radiator}};
 \end{tikzpicture}
 \end{center}
 
 Still missing (no clean single-entry ISO 14617-2 match, see
-\texttt{doc/symbol-backlog.md}): mixing valve, radiator, heat meter, buffer
-tank; and \texttt{hvac pump} (ISO match exists but not yet drawn).
+\texttt{doc/symbol-backlog.md}): mixing valve, heat meter, buffer tank; and
+\texttt{hvac pump} (ISO match exists but not yet drawn).
 
 \section{Symbols without an ISO 14617-2 equivalent}
 

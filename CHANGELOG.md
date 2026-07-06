@@ -18,12 +18,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   `\pgfpathcurveto` silently overwriting PGF's `\pgf@xa`/`\pgf@ya` scratch
   registers -- fixed via package-private scratch registers
   (`\hvactikz@xa` etc. in `hvactikz.sty`)
+- Unified `hvac heat exchanger`, `hvac heater`, `hvac cooler` (new), and
+  `hvac radiator` (new) on a single shared "coil" building block
+  (`\hvactikz@coilpath`), matching ISO 14617-2's own "Heating or cooling
+  coil" (Entry 9.1.1.1, GSD 2501) -- the standard does not distinguish
+  these devices graphically, only by external labelling. `hvac heater`
+  (theta-up arrow) and `hvac cooler` (theta-down arrow) get a directional
+  mark by analogy to ISO's own theta-arrow convention used normatively for
+  `hvac heat pump` (R895 / Entry 17.4.1.1) -- confirmed via Annex A / Table
+  A.1 that no such mark is normatively sanctioned for entry 9.1.1.1 itself.
+  `hvac heat exchanger` previously used an unrelated X-cross design
+  invented before the ISO alignment work.
+- Removed `hvac muffler`: no separate ISO 14617-2 entry exists for it
+  (only "Silencer" is listed); `hvac silencer` is now the only shape for
+  this component.
 
 ### Added
-- Ventilation shapes: `hvac humidifier`, `hvac damper` (both matched to a
-  clean ISO 14617-2 entry)
+- Ventilation shapes: `hvac humidifier`, `hvac damper`, `hvac cooler`
+  (all matched to a clean ISO 14617-2 entry, or by analogy for the
+  theta-arrow -- see above)
 - Heating shapes: `hvac heat pump`, `hvac boiler`, `hvac shutoff valve`,
-  `hvac expansion vessel` (all matched to a clean ISO 14617-2 entry)
+  `hvac expansion vessel`, `hvac radiator` (all matched to a clean ISO
+  14617-2 entry)
 - `doc/symbol-backlog.md`: ISO 14617-2 mapping for all 23 M11-relevant
   symbol names, with status (direct match / shared generic building block /
   no ISO equivalent) and construction notes
@@ -33,10 +49,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Makefile for building documentation and examples
 
 ### Not yet implemented
-- `hvac cooler`, `hvac heat exchanger`, `hvac heater`, `hvac radiator`
-  share ISO's generic "heating or cooling coil" building block (not yet
-  reconciled with the existing distinct-looking shapes, see open decision
-  in `doc/symbol-backlog.md`)
 - `hvac fire damper`, `hvac vav`, `hvac heat meter`, `hvac mixing valve`,
   `hvac buffer tank` have no clean single-entry ISO 14617-2 match
   (deprioritised pending direction on compositional/analogous symbols)
