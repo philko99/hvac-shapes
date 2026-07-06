@@ -3,12 +3,12 @@
 all: doc examples
 
 doc:
-	cd doc && pdflatex -interaction=nonstopmode hvactikz-doc.tex \
-	         && pdflatex -interaction=nonstopmode hvactikz-doc.tex
+	cd doc && TEXINPUTS=..:$$TEXINPUTS pdflatex -interaction=nonstopmode hvactikz-doc.tex \
+	         && TEXINPUTS=..:$$TEXINPUTS pdflatex -interaction=nonstopmode hvactikz-doc.tex
 
 examples:
-	cd example && pdflatex -interaction=nonstopmode hvac-lueftung.tex
-	cd example && pdflatex -interaction=nonstopmode hvac-heizung.tex
+	cd example && TEXINPUTS=..:$$TEXINPUTS pdflatex -interaction=nonstopmode hvac-lueftung.tex
+	cd example && TEXINPUTS=..:$$TEXINPUTS pdflatex -interaction=nonstopmode hvac-heizung.tex
 
 clean:
 	find . \( -name "*.aux" -o -name "*.log" -o -name "*.toc" \

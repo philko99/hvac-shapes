@@ -1,0 +1,36 @@
+% hvactikz-ducts.code.tex -- duct line styles
+% Part of the hvactikz package, see hvactikz.sty
+%
+% These are path styles (used with \draw[hvac duct] ... or to[hvac duct]),
+% not node shapes, so they are not tied to \hvactikzunit -- line weight and
+% dash pattern, not overall symbol size, are what distinguish duct types.
+% Reference: ISO 14617-2 pipeline/duct basic symbols (5.1.1.5 single-line,
+% 5.1.1.6 group) and jacketed/insulated variants (5.6, 4.5.3).
+
+% Einfacher Kanal
+\tikzset{
+    hvac duct/.style={
+            draw,
+            thin,
+            -
+        }
+}
+
+% Kanal mit Pfeil
+\tikzset{
+    hvac duct arrow/.style={
+            draw,
+            thin,
+            -stealth
+        }
+}
+
+% Doppellinie für große Kanäle
+\tikzset{
+    hvac duct double/.style={
+            draw,
+            thin,
+            double distance=2pt,
+            -
+        }
+}

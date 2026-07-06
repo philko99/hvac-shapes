@@ -1,0 +1,713 @@
+% hvactikz-ventilation.code.tex -- ventilation shapes
+% Part of the hvactikz package, see hvactikz.sty
+%
+% Naming convention: each shape is registered via \pgfdeclareshape under its
+% plain descriptive name (e.g. "hvac filter") and exposed as a same-named
+% \tikzset style that sets the shape plus a default size derived from the
+% package's base unit (\hvactikzunit, see hvactikz.sty). Where a reasonably
+% close equivalent exists in ISO 14617-2, its stable GSD registration number
+% is noted in a comment for traceability -- these symbols were redrawn from
+% the functional description, not traced from the standard (see
+% CONTRIBUTING.md).
+
+% SHAPE: Taschenfilter (diagonales Zickzack)
+% ----------------------------------------------------------------------------
+% Reference: ISO 14617-2 filter family (approx. GSD 2602 and related
+% variants); no single exact match -- this symbol predates the ISO mapping.
+\pgfdeclareshape{hvac filter}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \anchor{inlet}{
+        \pgf@process{\west}%
+        \pgf@x=\pgf@x%
+        \pgf@process{\east}%
+        \pgf@y=.5\pgf@y%
+        \pgf@process{\west}%
+        \pgf@y=.5\pgf@y%
+        \advance\pgf@y by \pgf@y%
+    }
+    \anchor{outlet}{
+        \pgf@process{\east}%
+        \pgf@x=\pgf@x%
+        \pgf@process{\west}%
+        \pgf@y=.5\pgf@y%
+        \pgf@process{\east}%
+        \pgf@y=.5\pgf@y%
+        \advance\pgf@y by \pgf@y%
+    }
+
+    \backgroundpath{
+        % Rechteck zeichnen
+        \pgfpathrectanglecorners{\southwest}{\northeast}
+
+        % Diagonales Zickzack von oben rechts nach unten links
+        % 6 Punkte: Start (oben rechts) -> 4 Spitzen (abwechselnd links/rechts) -> Ende (unten links)
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+
+        \pgf@xc=\pgf@xb%
+        \advance\pgf@xc by -\pgf@xa% % Breite
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya% % Höhe
+
+        % Durchgehende Zickzack-Linie
+        \pgfpathmoveto{\pgfpoint{\pgf@xb}{\pgf@yb}} % Start: oben rechts
+        \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@ya + 0.8*\pgf@yc}} % Spitze 1: links, 75%
+        \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya + 0.6*\pgf@yc}}  % Spitze 2: rechts, 50%
+        \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@ya + 0.4*\pgf@yc}} % Spitze 3: links, 25%
+        \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya + 0.2*\pgf@yc}} % Spitze 4: rechts, 5%
+        \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@ya}} % Ende: unten links
+
+        \pgfusepath{draw}
+    }
+}
+\tikzset{
+    hvac filter/.style={
+            hvac,
+            shape=hvac filter,
+            minimum width=2\hvactikzunit,
+            minimum height=1\hvactikzunit,
+        }
+}
+
+% SHAPE: Feuchtigkeitsentferner
+% ----------------------------------------------------------------------------
+% Reference: ISO 14617-2 "Vessel column, wire mesh packing, demister",
+% Entry 11.1.2.7, GSD 4131, p.68: a rectangle with a dense diamond/crosshatch
+% mesh pattern filling it (the wire-mesh demister pad). ISO shows the top and
+% bottom edges as dashed break-lines (vessel continues beyond the shown
+% section); simplified to a solid border here for a single reliable stroke
+% path, matching this package's other shapes.
+\pgfdeclareshape{hvac moisture remover}{
+    % Geerbte Anchors
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    % Hintergrundpfad
+    \backgroundpath{
+        % Rechteck zeichnen
+        \pgfpathrectanglecorners{\southwest}{\northeast}
+
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+
+        \pgf@xc=\pgf@xb%
+        \advance\pgf@xc by -\pgf@xa%
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+
+        % Diamant-/Kreuzgitter: Breite in 4 Streifen teilen, X in jedem Streifen
+        \foreach \i in {0,...,3}{
+                \pgfpathmoveto{\pgfpoint{\pgf@xa + \i*0.25\pgf@xc}{\pgf@ya}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa + \i*0.25\pgf@xc + 0.25\pgf@xc}{\pgf@yb}}
+                \pgfpathmoveto{\pgfpoint{\pgf@xa + \i*0.25\pgf@xc}{\pgf@yb}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa + \i*0.25\pgf@xc + 0.25\pgf@xc}{\pgf@ya}}
+            }
+
+        \pgfusepath{draw}
+    }
+}
+\tikzset{
+    hvac moisture remover/.style={
+            hvac,
+            shape=hvac moisture remover,
+            minimum width=2\hvactikzunit,
+            minimum height=1\hvactikzunit,
+        }
+}
+
+% SHAPE: Schalldämpfer
+% ----------------------------------------------------------------------------
+% Reference: ISO 14617-2 silencer, GSD 2033 (5.6.1.2).
+\pgfdeclareshape{hvac silencer}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \backgroundpath{
+        \pgfpathrectanglecorners{\southwest}{\northeast}
+
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+
+        % Breite berechnen
+        \pgf@xc=\pgf@xb%
+        \advance\pgf@xc by -\pgf@xa%
+        % Höhe berechnen
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+
+        % Breite durch 3 teilen
+        \divide\pgf@xc by 3%
+        % Höhe durch 3 teilen
+        \divide\pgf@yc by 4%
+
+        \pgfpathmoveto{\pgfpoint{\pgf@xa + \pgf@xc}{\pgf@yb}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa + \pgf@xc}{\pgf@ya + 3\pgf@yc}}
+
+        \pgfpathmoveto{\pgfpoint{\pgf@xa + \pgf@xc}{\pgf@ya}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa + \pgf@xc}{\pgf@yb - 3\pgf@yc}}
+
+        \pgfpathmoveto{\pgfpoint{\pgf@xa + 2\pgf@xc}{\pgf@yb}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa + 2\pgf@xc}{\pgf@ya + 3\pgf@yc}}
+
+        \pgfpathmoveto{\pgfpoint{\pgf@xa + 2\pgf@xc}{\pgf@ya}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa + 2\pgf@xc}{\pgf@yb - 3\pgf@yc}}
+
+        \pgfusepath{draw}
+    }
+}
+\tikzset{
+    hvac silencer/.style={
+            hvac,
+            shape=hvac silencer,
+            minimum width=2\hvactikzunit,
+            minimum height=0.75\hvactikzunit,
+        }
+}
+
+% SHAPE: Muffler
+% ----------------------------------------------------------------------------
+% NOTE: "silencer" and "muffler" are near-synonyms for the same HVAC
+% component (BrE/AmE terminology); the two shapes below are visually
+% distinct variants kept from the original package, not a deliberate
+% ISO-driven distinction. Revisit whether both should stay in a later
+% sprint once M11 requirements clarify which drawing convention is needed.
+\pgfdeclareshape{hvac muffler}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \backgroundpath{
+        \pgfpathrectanglecorners{\southwest}{\northeast}
+
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+
+        % Breite berechnen
+        \pgf@xc=\pgf@xb%
+        \advance\pgf@xc by -\pgf@xa%
+        % Höhe berechnen
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+
+        % Breite durch 6 teilen
+        \divide\pgf@xc by 10%
+        % Höhe durch 6 teilen
+        \divide\pgf@yc by 4%
+
+        \pgfpathmoveto{\pgfpoint{\pgf@xa + 2\pgf@xc}{\pgf@yb}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa + 2\pgf@xc}{\pgf@ya + \pgf@yc}}
+
+        \pgfpathmoveto{\pgfpoint{\pgf@xa + 4.5\pgf@xc}{\pgf@ya}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa + 4.5\pgf@xc}{\pgf@yb - \pgf@yc}}
+
+        \pgfpathmoveto{\pgfpoint{\pgf@xa + 7\pgf@xc}{\pgf@yb}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa + 7\pgf@xc}{\pgf@ya + \pgf@yc}}
+
+        \pgfusepath{draw}
+    }
+}
+\tikzset{
+    hvac muffler/.style={
+            hvac,
+            shape=hvac muffler,
+            minimum width=2.5\hvactikzunit,
+            minimum height=0.75\hvactikzunit,
+        }
+}
+
+% SHAPE: Kreuzstromwärmetauscher
+% ----------------------------------------------------------------------------
+% Reference: ISO 14617-2 heat exchanger/condenser family (9.1/9.2), no
+% single GSD covers the cross-flow variant drawn here.
+\pgfdeclareshape{hvac heat exchanger}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \anchor{inlet_west}{
+        % Berechnung INNERHALB des Anchors
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@yb=\pgf@y%
+        % Höhe/3 berechnen
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+        \divide\pgf@yc by 4%
+        % Finale Position setzen
+        \pgf@x=\pgf@xa%
+        \pgf@y=\pgf@ya%
+        \advance\pgf@y by \pgf@yc%
+        \advance\pgf@y by \pgf@yc%
+        \advance\pgf@y by \pgf@yc%
+    }
+    \anchor{outlet_west}{
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@yb=\pgf@y%
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+        \divide\pgf@yc by 4%
+        \pgf@x=\pgf@xa%
+        \pgf@y=\pgf@ya%
+        \advance\pgf@y by \pgf@yc%
+    }
+    \anchor{inlet_east}{
+        \pgf@process{\southwest}%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+        \divide\pgf@yc by 4%
+        \pgf@x=\pgf@xb%
+        \pgf@y=\pgf@ya%
+        \advance\pgf@y by \pgf@yc%
+        \advance\pgf@y by \pgf@yc%
+        \advance\pgf@y by \pgf@yc%
+    }
+    \anchor{outlet_east}{
+        \pgf@process{\southwest}%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+        \divide\pgf@yc by 4%
+        \pgf@x=\pgf@xb%
+        \pgf@y=\pgf@ya%
+        \advance\pgf@y by \pgf@yc%
+    }
+
+    \backgroundpath{
+        % Rechteck zeichnen
+        \pgfpathrectanglecorners{\southwest}{\northeast}
+
+        % X-Kreuz von Ecke zu Ecke
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+
+        % Diagonale von links-unten nach rechts-oben
+        \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@ya}}
+        \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@yb}}
+
+        % Diagonale von links-oben nach rechts-unten
+        \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@yb}}
+        \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya}}
+
+        \pgfusepath{draw}
+    }
+}
+\tikzset{
+    hvac heat exchanger/.style={
+            hvac,
+            shape=hvac heat exchanger,
+            minimum width=1.5\hvactikzunit,
+            minimum height=1.5\hvactikzunit,
+        }
+}
+
+% SHAPE: Erhitzer
+% ----------------------------------------------------------------------------
+% Reference: approximate match with fired heater (17.1.3.8) or regenerative
+% pre-heater (9.2.1.8, GSD 4121); this generic single-symbol heater does not
+% distinguish between those ISO variants.
+\pgfdeclareshape{hvac heater}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \backgroundpath{
+        % Rechteck zeichnen
+        \pgfpathrectanglecorners{\southwest}{\northeast}
+
+        % Eckpunkte berechnen
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+
+        % Berechne Breite/5
+        \pgf@xc=\pgf@xb%
+        \advance\pgf@xc by -\pgf@xa%
+        \divide\pgf@xc by 5%
+
+        % Berechne Höhe/5
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+        \divide\pgf@yc by 5%
+
+        % Diagonale Linie von links-unten nach rechts-oben
+        \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@ya}}
+        \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@yb}}
+
+        % Plus-Symbolin der rechten unteren Ecke
+        \pgfmathsetmacro{\centerx}{(\pgf@xb - \pgf@xc)}
+        \pgfmathsetmacro{\centery}{(\pgf@ya + \pgf@xc)}
+
+        \pgf@xd=\pgf@xb%
+        \advance\pgf@xd by -\pgf@xa%
+        \pgf@yd=\pgf@yb%
+        \advance\pgf@yd by -\pgf@ya%
+
+        \pgfmathsetmacro{\crosssize}{0.075*min(\pgf@xd,\pgf@yd)}
+
+        % Vertikale Linie
+        \pgfpathmoveto{\pgfpoint{\centerx pt}{\centery pt - \crosssize pt}}
+        \pgfpathlineto{\pgfpoint{\centerx pt}{\centery pt + \crosssize pt}}
+
+        % Horizontale Linie
+        \pgfpathmoveto{\pgfpoint{\centerx pt - \crosssize pt}{\centery pt}}
+        \pgfpathlineto{\pgfpoint{\centerx pt + \crosssize pt}{\centery pt}}
+
+        \pgfusepath{draw}
+    }
+}
+\tikzset{
+    hvac heater/.style={
+            hvac,
+            shape=hvac heater,
+            minimum width=1.5\hvactikzunit,
+            minimum height=1.5\hvactikzunit,
+        }
+}
+
+% SHAPE: Ventilator
+% ----------------------------------------------------------------------------
+% Reference: ISO 14617-2 fan/blower, impeller type, GSD 4112 (8.1.2.8).
+\pgfdeclareshape{hvac fan}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \backgroundpath{
+        % Rechteck zeichnen
+        \pgfpathrectanglecorners{\southwest}{\northeast}
+
+        % Kreis mit Propeller in der Mitte
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+
+        \pgfmathsetmacro{\centerx}{(\pgf@xa + \pgf@xb)/2}
+        \pgfmathsetmacro{\centery}{(\pgf@ya + \pgf@yb)/2}
+
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+        \pgfmathsetmacro{\radius}{0.35*\pgf@yc}
+
+        % Kreis
+        \pgfpathcircle{\pgfpoint{\centerx pt}{\centery pt}}{\radius pt}
+
+        % Propeller (3 Blätter)
+        \pgfpathmoveto{\pgfpoint{\centerx pt}{\centery pt}}
+        \pgfpathlineto{\pgfpoint{\centerx pt}{\centery pt + 0.65*\radius pt}}
+
+        \pgfpathmoveto{\pgfpoint{\centerx pt}{\centery pt}}
+        \pgfpathlineto{\pgfpoint{\centerx pt - 0.56*\radius pt}{\centery pt - 0.325*\radius pt}}
+
+        \pgfpathmoveto{\pgfpoint{\centerx pt}{\centery pt}}
+        \pgfpathlineto{\pgfpoint{\centerx pt + 0.56*\radius pt}{\centery pt - 0.325*\radius pt}}
+
+        \pgfusepath{draw}
+    }
+}
+\tikzset{
+    hvac fan/.style={
+            hvac,
+            shape=hvac fan,
+            minimum width=1.5\hvactikzunit,
+            minimum height=1.5\hvactikzunit,
+        }
+}
+
+% SHAPE: Flexibler Anschluss
+% ----------------------------------------------------------------------------
+% Reference: ISO 14617-2 "Flexible type", Entry 5.1.2.6, GSD 444, p.29: a
+% single sine-wave squiggle (one full cycle) drawn in place of a straight
+% line segment within an otherwise straight pipe/duct line, with the
+% straight line continuing on both sides. Redrawn from that description
+% (not traced), scaled to fill this shape's node box, with a bounding
+% rectangle kept for interface consistency with the other component shapes.
+%
+% NOTE: \pgfpathcurveto clobbers PGF's own \pgf@xa/\pgf@ya scratch registers
+% (confirmed empirically), so the corner coordinates this shape needs across
+% multiple curveto calls are copied into the package-private
+% \hvactikz@xa/\hvactikz@ya/\hvactikz@xb/\hvactikz@yb registers first (see
+% hvactikz.sty) instead of being re-read from \pgf@xa/\pgf@ya after the
+% first curve.
+\pgfdeclareshape{hvac flexible}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \backgroundpath{
+        % Rechteck zeichnen
+        \pgfpathrectanglecorners{\southwest}{\northeast}
+
+        \pgf@process{\southwest}%
+        \hvactikz@xa=\pgf@x%
+        \hvactikz@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \hvactikz@xb=\pgf@x%
+        \hvactikz@yb=\pgf@y%
+
+        \pgf@xc=\hvactikz@xb%
+        \advance\pgf@xc by -\hvactikz@xa%
+        \pgf@yc=\hvactikz@yb%
+        \advance\pgf@yc by -\hvactikz@ya%
+
+        \pgfmathsetmacro{\hvflexmidy}{\hvactikz@ya + 0.5*\pgf@yc}
+        \pgfmathsetmacro{\hvflexamp}{0.35*\pgf@yc}
+
+        % Gerade Linie (gestrichelt) bis zum Beginn der Welle
+        \pgfsetdash{{2pt}{2pt}}{0pt}
+        \pgfpathmoveto{\pgfpoint{\hvactikz@xa}{\hvflexmidy pt}}
+        \pgfpathlineto{\pgfpoint{\hvactikz@xa + 0.2*\pgf@xc}{\hvflexmidy pt}}
+
+        % Eine volle Sinuswelle (2 Bezier-Halbwellen) in der Mitte
+        \pgfsetdash{}{0pt}
+        \pgfpathmoveto{\pgfpoint{\hvactikz@xa + 0.2*\pgf@xc}{\hvflexmidy pt}}
+        \pgfpathcurveto
+        {\pgfpoint{\hvactikz@xa + 0.3*\pgf@xc}{\hvflexmidy pt + \hvflexamp pt}}
+        {\pgfpoint{\hvactikz@xa + 0.4*\pgf@xc}{\hvflexmidy pt + \hvflexamp pt}}
+        {\pgfpoint{\hvactikz@xa + 0.5*\pgf@xc}{\hvflexmidy pt}}
+        \pgfpathcurveto
+        {\pgfpoint{\hvactikz@xa + 0.6*\pgf@xc}{\hvflexmidy pt - \hvflexamp pt}}
+        {\pgfpoint{\hvactikz@xa + 0.7*\pgf@xc}{\hvflexmidy pt - \hvflexamp pt}}
+        {\pgfpoint{\hvactikz@xa + 0.8*\pgf@xc}{\hvflexmidy pt}}
+
+        % Gerade Linie (gestrichelt) nach der Welle
+        \pgfsetdash{{2pt}{2pt}}{0pt}
+        \pgfpathmoveto{\pgfpoint{\hvactikz@xa + 0.8*\pgf@xc}{\hvflexmidy pt}}
+        \pgfpathlineto{\pgfpoint{\hvactikz@xb}{\hvflexmidy pt}}
+        \pgfsetdash{}{0pt}
+
+        \pgfusepath{draw}
+    }
+}
+\tikzset{
+    hvac flexible/.style={
+            hvac,
+            shape=hvac flexible,
+            minimum width=2\hvactikzunit,
+            minimum height=0.5\hvactikzunit,
+        }
+}
+
+% SHAPE: Befeuchter
+% ----------------------------------------------------------------------------
+% Reference: ISO 14617-2 "De-superheater, humidifier, direct contact heat
+% exchanger", Entry 9.1.3.6, GSD X2503, p.68: a dashed stub entering the top
+% of a horizontal pipeline, terminating in a small solid downward-pointing
+% triangle where it meets the duct (direct water/steam injection). Drawn
+% here as a stub + downward triangle inside a component box, solid rather
+% than dashed for a single reliable stroke path.
+\pgfdeclareshape{hvac humidifier}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \backgroundpath{
+        \pgfpathrectanglecorners{\southwest}{\northeast}
+
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+
+        \pgf@xc=\pgf@xb%
+        \advance\pgf@xc by -\pgf@xa%
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+
+        % Zuleitung von oben
+        \pgfpathmoveto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@yb}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.55\pgf@yc}}
+
+        % Nach unten zeigendes Dreieck (Einspritzung)
+        \pgfpathmoveto{\pgfpoint{\pgf@xa+0.35\pgf@xc}{\pgf@ya+0.55\pgf@yc}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa+0.65\pgf@xc}{\pgf@ya+0.55\pgf@yc}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa+0.35\pgf@xc}{\pgf@ya+0.55\pgf@yc}}
+
+        \pgfusepath{draw}
+    }
+}
+\tikzset{
+    hvac humidifier/.style={
+            hvac,
+            shape=hvac humidifier,
+            minimum width=1.5\hvactikzunit,
+            minimum height=1.5\hvactikzunit,
+        }
+}
+
+% SHAPE: Regelklappe
+% ----------------------------------------------------------------------------
+% Reference: ISO 14617-2 "Multi-leaf damper", Entry 6.2.3.1, GSD X2151, p.49:
+% two parallel diagonal lines, each ~45 degrees, each with a small open
+% circle (pivot/hinge marker) at one end, inside a duct cross-section box.
+%
+% NOTE: \pgfpathcircle clobbers PGF's own \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb
+% scratch registers, same as \pgfpathcurveto (confirmed empirically) -- the
+% corner/size values are copied into the package-private \hvactikz@xa etc.
+% registers (see hvactikz.sty) before the pivot circles are drawn.
+\pgfdeclareshape{hvac damper}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \backgroundpath{
+        \pgfpathrectanglecorners{\southwest}{\northeast}
+
+        \pgf@process{\southwest}%
+        \hvactikz@xa=\pgf@x%
+        \hvactikz@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \hvactikz@xb=\pgf@x%
+        \hvactikz@yb=\pgf@y%
+        \hvactikz@xc=\hvactikz@xb%
+        \advance\hvactikz@xc by -\hvactikz@xa%
+        \hvactikz@yc=\hvactikz@yb%
+        \advance\hvactikz@yc by -\hvactikz@ya%
+
+        % Zwei parallele Klappenblätter (Diagonalen)
+        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.3\hvactikz@xc}{\hvactikz@ya+0.2\hvactikz@yc}}
+        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.55\hvactikz@xc}{\hvactikz@ya+0.8\hvactikz@yc}}
+        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.45\hvactikz@xc}{\hvactikz@ya+0.2\hvactikz@yc}}
+        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.7\hvactikz@xc}{\hvactikz@ya+0.8\hvactikz@yc}}
+        \pgfusepath{draw}
+
+        % Drehpunkt-Markierungen (offene Kreise)
+        \pgfmathsetmacro{\hvpivotrad}{0.05*\hvactikz@yc}
+        \pgfpathcircle{\pgfpoint{\hvactikz@xa+0.55\hvactikz@xc}{\hvactikz@ya+0.8\hvactikz@yc}}{\hvpivotrad pt}
+        \pgfpathcircle{\pgfpoint{\hvactikz@xa+0.7\hvactikz@xc}{\hvactikz@ya+0.8\hvactikz@yc}}{\hvpivotrad pt}
+        \pgfusepath{draw}
+    }
+}
+\tikzset{
+    hvac damper/.style={
+            hvac,
+            shape=hvac damper,
+            minimum width=1.5\hvactikzunit,
+            minimum height=1.5\hvactikzunit,
+        }
+}
