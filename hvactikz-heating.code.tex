@@ -5,8 +5,7 @@
 % redrawn from ISO 14617-2's functional description, not traced from the
 % standard (see CONTRIBUTING.md). Still missing from this module: mixing
 % valve, heat meter, buffer tank (none have a clean single-entry ISO
-% 14617-2 match -- see doc/symbol-backlog.md) and pump (ISO match exists
-% but not yet drawn).
+% 14617-2 match -- see doc/symbol-backlog.md).
 
 % SHAPE: Wärmepumpe
 % ----------------------------------------------------------------------------
@@ -308,5 +307,68 @@
             shape=hvac radiator,
             minimum width=1.5\hvactikzunit,
             minimum height=2\hvactikzunit,
+        }
+}
+
+% SHAPE: Pumpe
+% ----------------------------------------------------------------------------
+% Reference: ISO 14617-2 "Liquid pump", Entry 8.1.1.1, GSD 2301, p.62: a
+% plain open circle bisected by a vertical dashed centerline (the shaft
+% axis), with the pipe passing through the circle's centre horizontally.
+% No internal marks distinguish this from a fan/compressor at the basic
+% symbol level except by context -- this is the standard's circulator/pump
+% representation. Filed under heating (not ventilation) since it is used
+% for hydronic circulation pumps here, matching the original package's own
+% "Heating shapes" grouping in CHANGELOG.md.
+%
+% NOTE: \pgfpathcircle clobbers PGF's \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb
+% scratch registers (see hvactikz.sty) -- corner/size values are copied
+% into the package-private \hvactikz@xa etc. registers first.
+\pgfdeclareshape{hvac pump}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \backgroundpath{
+        \pgfpathrectanglecorners{\southwest}{\northeast}
+
+        \pgf@process{\southwest}%
+        \hvactikz@xa=\pgf@x%
+        \hvactikz@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \hvactikz@xb=\pgf@x%
+        \hvactikz@yb=\pgf@y%
+        \hvactikz@xc=\hvactikz@xb%
+        \advance\hvactikz@xc by -\hvactikz@xa%
+        \hvactikz@yc=\hvactikz@yb%
+        \advance\hvactikz@yc by -\hvactikz@ya%
+
+        % Kreis (Pumpengehäuse)
+        \pgfmathsetmacro{\hvpumprad}{0.35*\hvactikz@yc}
+        \pgfpathcircle{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}{\hvpumprad pt}
+        \pgfusepath{draw}
+
+        % Gestrichelte Achslinie
+        \pgfsetdash{{2pt}{2pt}}{0pt}
+        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@ya+0.15\hvactikz@yc}}
+        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@ya+0.85\hvactikz@yc}}
+        \pgfusepath{draw}
+        \pgfsetdash{}{0pt}
+    }
+}
+\tikzset{
+    hvac pump/.style={
+            hvac,
+            shape=hvac pump,
+            minimum width=1.5\hvactikzunit,
+            minimum height=1.5\hvactikzunit,
         }
 }

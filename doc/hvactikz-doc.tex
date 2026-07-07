@@ -79,19 +79,21 @@ shapes:
 \node[hvac boiler,         right=of hpp]       (bo)  {};
 \node[hvac shutoff valve,  right=of bo]        (so)  {};
 \node[hvac expansion vessel, right=2.5cm of so] (ev)  {};
-\node[hvac radiator, right=2.5cm of ev]        (ra)  {};
+
+\node[hvac radiator, below=2.5cm of hpp]       (ra)  {};
+\node[hvac pump,     right=2.5cm of ra]        (pu)  {};
 
 \node[below=0.6cm of hpp, font=\small] {\texttt{hvac heat pump}};
 \node[below=0.6cm of bo,  font=\small] {\texttt{hvac boiler}};
 \node[below=0.6cm of so,  font=\small] {\texttt{hvac shutoff valve}};
 \node[below=0.6cm of ev,  font=\small] {\texttt{hvac expansion vessel}};
 \node[below=0.6cm of ra,  font=\small] {\texttt{hvac radiator}};
+\node[below=0.6cm of pu,  font=\small] {\texttt{hvac pump}};
 \end{tikzpicture}
 \end{center}
 
 Still missing (no clean single-entry ISO 14617-2 match, see
-\texttt{doc/symbol-backlog.md}): mixing valve, heat meter, buffer tank; and
-\texttt{hvac pump} (ISO match exists but not yet drawn).
+\texttt{doc/symbol-backlog.md}): mixing valve, heat meter, buffer tank.
 
 \section{Symbols without an ISO 14617-2 equivalent}
 

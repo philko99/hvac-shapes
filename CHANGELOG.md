@@ -38,8 +38,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   (all matched to a clean ISO 14617-2 entry, or by analogy for the
   theta-arrow -- see above)
 - Heating shapes: `hvac heat pump`, `hvac boiler`, `hvac shutoff valve`,
-  `hvac expansion vessel`, `hvac radiator` (all matched to a clean ISO
-  14617-2 entry)
+  `hvac expansion vessel`, `hvac radiator`, `hvac pump` (all matched to a
+  clean ISO 14617-2 entry)
 - `doc/symbol-backlog.md`: ISO 14617-2 mapping for all 23 M11-relevant
   symbol names, with status (direct match / shared generic building block /
   no ISO equivalent) and construction notes
@@ -52,7 +52,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `hvac fire damper`, `hvac vav`, `hvac heat meter`, `hvac mixing valve`,
   `hvac buffer tank` have no clean single-entry ISO 14617-2 match
   (deprioritised pending direction on compositional/analogous symbols)
-- `hvac pump`: ISO match identified (GSD 2301) but not yet drawn
 
 ## [0.1.0] - 2025-11-19
 
