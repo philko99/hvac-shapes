@@ -2,10 +2,9 @@
 % Part of the hvactikz package, see hvactikz.sty
 %
 % Naming convention: see hvactikz-ventilation.code.tex. Symbols below were
-% redrawn from ISO 14617-2's functional description, not traced from the
-% standard (see CONTRIBUTING.md). Still missing from this module: mixing
-% valve, heat meter, buffer tank (none have a clean single-entry ISO
-% 14617-2 match -- see doc/symbol-backlog.md).
+% redrawn from their functional description (ISO 14617-2 where a clean
+% match exists, otherwise DIN EN 12792 or common industry practice), not
+% traced from any standard (see CONTRIBUTING.md).
 
 % SHAPE: Wärmepumpe
 % ----------------------------------------------------------------------------
@@ -370,5 +369,194 @@
             shape=hvac pump,
             minimum width=1.5\hvactikzunit,
             minimum height=1.5\hvactikzunit,
+        }
+}
+
+% SHAPE: Dreiwege-/Mischventil
+% ----------------------------------------------------------------------------
+% Reference: ISO 14617-2 "Three-way valve", Entry 6.1.1.3, GSD 2103, p.29:
+% the same apex-to-apex bowtie as \hvac shutoff valve, plus a short stub
+% from the junction point marking the third port. Corroborated by a
+% DIN EN 12792-style symbol overview showing an equivalent three-way-valve
+% pictogram for the same device (see doc/symbol-backlog.md).
+\pgfdeclareshape{hvac mixing valve}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \backgroundpath{
+        \pgfpathrectanglecorners{\southwest}{\northeast}
+
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+        \pgf@xc=\pgf@xb%
+        \advance\pgf@xc by -\pgf@xa%
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+
+        % Linkes Dreieck (Spitze zeigt zur Mitte)
+        \pgfpathmoveto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.55\pgf@yc}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.75\pgf@yc}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
+
+        % Rechtes Dreieck (Spitze zeigt zur Mitte)
+        \pgfpathmoveto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.55\pgf@yc}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.75\pgf@yc}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
+
+        % Stichleitung zum dritten Anschluss (Mischport)
+        \pgfpathmoveto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.55\pgf@yc}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya}}
+
+        \pgfusepath{draw}
+    }
+}
+\tikzset{
+    hvac mixing valve/.style={
+            hvac,
+            shape=hvac mixing valve,
+            minimum width=1.5\hvactikzunit,
+            minimum height=1.2\hvactikzunit,
+        }
+}
+
+% SHAPE: Wärmemengenzähler
+% ----------------------------------------------------------------------------
+% No ISO 14617-2 entry exists for this device (see doc/symbol-backlog.md,
+% Entry 19.3.1.3 "integrating instrument" is the closest analogy). Reference:
+% a small instrument box with a second, smaller box overlapping its upper-
+% left corner -- ISO's own "double frame = totalizing/integrating" convention
+% for measuring instruments, applied here since it is also the only
+% single-node approximation corroborated across independent sources
+% (ISO Annex A instrument family, DIN 19227 measuring-circle notation) --
+% none of which define a dedicated heat-meter pictogram (see backlog).
+%
+% NOTE: \pgfpathrectanglecorners ALSO clobbers PGF's \pgf@xa/\pgf@ya scratch
+% registers, same as \pgfpathcurveto/\pgfpathcircle/\pgfpatharc (see
+% hvactikz.sty) -- it resolves its first corner argument by writing the
+% result into \pgf@xa/\pgf@ya before resolving the second, so a second call
+% whose own corner arguments still reference \pgf@xa/\pgf@xc picks up the
+% first call's leftover value instead of the shape's original corner
+% (confirmed empirically: without this fix both rectangles below were drawn
+% far outside the node, offset by the first call's resolved corner). Corner/
+% size values are computed into the package-private \hvactikz@xa etc.
+% registers first and referenced only from there.
+\pgfdeclareshape{hvac heat meter}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \backgroundpath{
+        \pgf@process{\southwest}%
+        \hvactikz@xa=\pgf@x%
+        \hvactikz@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \hvactikz@xb=\pgf@x%
+        \hvactikz@yb=\pgf@y%
+        \hvactikz@xc=\hvactikz@xb%
+        \advance\hvactikz@xc by -\hvactikz@xa%
+        \hvactikz@yc=\hvactikz@yb%
+        \advance\hvactikz@yc by -\hvactikz@ya%
+
+        % Hauptgehäuse (Anzeigeinstrument)
+        \pgfpathrectanglecorners
+        {\pgfpoint{\hvactikz@xa+0.15\hvactikz@xc}{\hvactikz@ya+0.1\hvactikz@yc}}
+        {\pgfpoint{\hvactikz@xa+0.9\hvactikz@xc}{\hvactikz@ya+0.85\hvactikz@yc}}
+
+        % Zweites, überlappendes Gehäuse oben links (Summierfunktion)
+        \pgfpathrectanglecorners
+        {\pgfpoint{\hvactikz@xa+0.05\hvactikz@xc}{\hvactikz@ya+0.65\hvactikz@yc}}
+        {\pgfpoint{\hvactikz@xa+0.4\hvactikz@xc}{\hvactikz@ya+0.95\hvactikz@yc}}
+
+        \pgfusepath{draw}
+    }
+}
+\tikzset{
+    hvac heat meter/.style={
+            hvac,
+            shape=hvac heat meter,
+            minimum width=1.2\hvactikzunit,
+            minimum height=1.2\hvactikzunit,
+        }
+}
+
+% SHAPE: Pufferspeicher
+% ----------------------------------------------------------------------------
+% No ISO 14617-2 entry exists specifically named "buffer tank" (closest
+% generic vessel entries: 13.1.1.2/13.1.1.3, see backlog). Reference instead:
+% a vertical vessel with a rounded/domed top and flat bottom -- the generic
+% "Behälter" (storage vessel) convention explicitly listing "Pufferspeicher"
+% as an example use, corroborated by a DIN EN ISO 10268-aligned symbol
+% overview (see doc/symbol-backlog.md). Distinguished from
+% \hvac expansion vessel (rounded top AND bottom, plus diaphragm mark) by
+% having only one rounded end.
+%
+% NOTE: \pgfpatharc clobbers PGF's \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb scratch
+% registers (see hvactikz.sty) -- corner/size values are copied into the
+% package-private \hvactikz@xa etc. registers first.
+\pgfdeclareshape{hvac buffer tank}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \backgroundpath{
+        \pgf@process{\southwest}%
+        \hvactikz@xa=\pgf@x%
+        \hvactikz@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \hvactikz@xb=\pgf@x%
+        \hvactikz@yb=\pgf@y%
+        \hvactikz@xc=\hvactikz@xb%
+        \advance\hvactikz@xc by -\hvactikz@xa%
+        \hvactikz@yc=\hvactikz@yb%
+        \advance\hvactikz@yc by -\hvactikz@ya%
+
+        % Gerade Seiten + Halbkreis-Kappe oben, flacher Boden unten
+        \pgfmathsetmacro{\hvbufferrad}{0.5*\hvactikz@xc}
+        \pgfpathmoveto{\pgfpoint{\hvactikz@xa}{\hvactikz@ya}}
+        \pgfpathlineto{\pgfpoint{\hvactikz@xa}{\hvactikz@yb-0.5\hvactikz@xc}}
+        \pgfpatharc{180}{0}{\hvbufferrad pt}
+        \pgfpathlineto{\pgfpoint{\hvactikz@xb}{\hvactikz@ya}}
+        \pgfpathclose
+
+        \pgfusepath{draw}
+    }
+}
+\tikzset{
+    hvac buffer tank/.style={
+            hvac,
+            shape=hvac buffer tank,
+            minimum width=1\hvactikzunit,
+            minimum height=2\hvactikzunit,
         }
 }

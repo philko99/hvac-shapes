@@ -43,6 +43,8 @@ settable via the \texttt{/hvactikz/unit} key (default \texttt{1cm}):
 
 \node[hvac humidifier, below=2.5cm of h] (hu) {};
 \node[hvac damper,     right=of hu]      (da) {};
+\node[hvac vav,        right=of da]      (va) {};
+\node[hvac fire damper, right=of va]     (fd) {};
 
 \node[below=0.6cm of f,  font=\small]  {\texttt{hvac filter}};
 \node[below=0.6cm of m,  font=\small]  {\texttt{hvac moisture remover}};
@@ -54,6 +56,8 @@ settable via the \texttt{/hvactikz/unit} key (default \texttt{1cm}):
 \node[below=0.6cm of fl, font=\small]  {\texttt{hvac flexible}};
 \node[below=0.6cm of hu, font=\small]  {\texttt{hvac humidifier}};
 \node[below=0.6cm of da, font=\small]  {\texttt{hvac damper}};
+\node[below=0.6cm of va, font=\small]  {\texttt{hvac vav}};
+\node[below=0.6cm of fd, font=\small]  {\texttt{hvac fire damper}};
 \end{tikzpicture}
 \end{center}
 
@@ -82,6 +86,9 @@ shapes:
 
 \node[hvac radiator, below=2.5cm of hpp]       (ra)  {};
 \node[hvac pump,     right=2.5cm of ra]        (pu)  {};
+\node[hvac mixing valve, right=2cm of pu]      (mv)  {};
+\node[hvac heat meter,   right=of mv]          (wz)  {};
+\node[hvac buffer tank,  right=of wz]          (bt)  {};
 
 \node[below=0.6cm of hpp, font=\small] {\texttt{hvac heat pump}};
 \node[below=0.6cm of bo,  font=\small] {\texttt{hvac boiler}};
@@ -89,16 +96,17 @@ shapes:
 \node[below=0.6cm of ev,  font=\small] {\texttt{hvac expansion vessel}};
 \node[below=0.6cm of ra,  font=\small] {\texttt{hvac radiator}};
 \node[below=0.6cm of pu,  font=\small] {\texttt{hvac pump}};
+\node[below=0.6cm of mv,  font=\small] {\texttt{hvac mixing valve}};
+\node[below=0.6cm of wz,  font=\small] {\texttt{hvac heat meter}};
+\node[below=0.6cm of bt,  font=\small] {\texttt{hvac buffer tank}};
 \end{tikzpicture}
 \end{center}
 
-Still missing (no clean single-entry ISO 14617-2 match, see
-\texttt{doc/symbol-backlog.md}): mixing valve, heat meter, buffer tank.
-
 \section{Symbols without an ISO 14617-2 equivalent}
 
-VAV terminal units, fire/smoke dampers, and heat meters have no dedicated
-symbol in this standard -- see \texttt{doc/symbol-backlog.md} for the
-compositional/analogous approaches considered for each.
+\texttt{hvac vav}, \texttt{hvac fire damper}, \texttt{hvac mixing valve},
+\texttt{hvac heat meter}, and \texttt{hvac buffer tank} have no dedicated
+symbol in ISO 14617-2 -- see \texttt{doc/symbol-backlog.md} for the
+DIN EN 12792/analogous sources used for each instead.
 
 \end{document}

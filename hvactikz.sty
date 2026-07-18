@@ -33,17 +33,25 @@
 
 % Shape-private scratch registers. PGF's own \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb
 % are internal scratch space silently reused by path-construction primitives
-% such as \pgfpathcurveto AND \pgfpathcircle -- a shape that stores its own
-% southwest/northeast corner (or derived width/height) values there and
-% keeps referencing them across multiple such calls will see them silently
-% overwritten (confirmed empirically for both primitives: e.g. \pgf@xa was
-% clobbered after the first \pgfpathcurveto call inside
+% such as \pgfpathcurveto, \pgfpathcircle, and \pgfpatharc -- a shape that
+% stores its own southwest/northeast corner (or derived width/height) values
+% there and keeps referencing them across multiple such calls will see them
+% silently overwritten (confirmed empirically for all three: e.g. \pgf@xa
+% was clobbered after the first \pgfpathcurveto call inside
 % \pgfdeclareshape{hvac flexible}, and \pgf@xa/\pgf@xc were clobbered after a
-% \pgfpathcircle call in \pgfdeclareshape{hvac damper}). Any shape using
-% \pgfpathcurveto, \pgfpathcircle, or similar primitives more than once must
-% copy ALL corner/size values it still needs afterwards into these
-% package-private registers first, and never re-read \pgf@xa/\pgf@ya/
-% \pgf@xb/\pgf@yb/\pgf@xc/\pgf@yc after such a call.
+% \pgfpathcircle call in \pgfdeclareshape{hvac damper}). \pgfpathrectanglecorners
+% has the SAME problem but in a subtler way: it resolves its first corner
+% argument by writing the result into \pgf@xa/\pgf@ya before resolving its
+% second argument, so calling it a second time with corner arguments that
+% still reference \pgf@xa/\pgf@xc (e.g. two rectangles in one shape,
+% \pgfdeclareshape{hvac heat meter}) reads back the first call's leftover
+% value instead of the shape's real corner -- both rectangles ended up
+% drawn far outside the node until fixed. Any shape using \pgfpathcurveto,
+% \pgfpathcircle, \pgfpatharc, or \pgfpathrectanglecorners (with non-anchor,
+% expression-based corner arguments) more than once must copy ALL corner/
+% size values it still needs afterwards into these package-private
+% registers first, and never re-read \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb/
+% \pgf@xc/\pgf@yc after such a call.
 \newdimen\hvactikz@xa
 \newdimen\hvactikz@ya
 \newdimen\hvactikz@xb

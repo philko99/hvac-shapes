@@ -706,3 +706,117 @@
             minimum height=1.5\hvactikzunit,
         }
 }
+
+% SHAPE: Volumenstromregler
+% ----------------------------------------------------------------------------
+% No ISO 14617-2 entry exists for this device (see doc/symbol-backlog.md).
+% Reference instead: DIN EN 12792 ("Ventilation for buildings -- Symbols,
+% terminology and graphical symbols", the terminology/symbol standard
+% normatively referenced by DIN EN 16798-3 for RLT air-handling components)
+% defines a dedicated volume-flow-controller symbol, drawn here from its
+% functional idea rather than traced: a duct-segment box containing a
+% symmetric V-shaped taper/wedge (open on one side, converging to a point),
+% the generic "variable flow restriction" convention -- distinguishing it
+% from the parallel pivoting blades of \hvac damper and the bowtie of
+% \hvac shutoff valve.
+\pgfdeclareshape{hvac vav}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \backgroundpath{
+        \pgfpathrectanglecorners{\southwest}{\northeast}
+
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+        \pgf@xc=\pgf@xb%
+        \advance\pgf@xc by -\pgf@xa%
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+
+        % V-förmige Verengung (variable Drosselstelle)
+        \pgfpathmoveto{\pgfpoint{\pgf@xa+0.25\pgf@xc}{\pgf@ya+0.75\pgf@yc}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa+0.7\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa+0.25\pgf@xc}{\pgf@ya+0.25\pgf@yc}}
+
+        \pgfusepath{draw}
+    }
+}
+\tikzset{
+    hvac vav/.style={
+            hvac,
+            shape=hvac vav,
+            minimum width=1.5\hvactikzunit,
+            minimum height=1.5\hvactikzunit,
+        }
+}
+
+% SHAPE: Brandschutzklappe
+% ----------------------------------------------------------------------------
+% No ISO 14617-2 entry exists for this device (see doc/symbol-backlog.md).
+% Reference instead: DIN EN 12792 (see \hvac vav above) defines a dedicated
+% fire-damper symbol, drawn here from its functional idea rather than traced:
+% a duct-segment box containing a single diagonal blade (the fire-damper's
+% fusible-link-released shutter, one blade rather than the two parallel
+% blades of \hvac damper) crossed by two short hatch ticks marking its
+% fire-resistance rating.
+\pgfdeclareshape{hvac fire damper}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \backgroundpath{
+        \pgfpathrectanglecorners{\southwest}{\northeast}
+
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+        \pgf@xc=\pgf@xb%
+        \advance\pgf@xc by -\pgf@xa%
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+
+        % Einzelnes Klappenblatt (Diagonale)
+        \pgfpathmoveto{\pgfpoint{\pgf@xa+0.3\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa+0.7\pgf@xc}{\pgf@ya+0.8\pgf@yc}}
+
+        % Brandwiderstands-Markierung: zwei kurze Schraffurstriche
+        \pgfpathmoveto{\pgfpoint{\pgf@xa+0.36\pgf@xc}{\pgf@ya+0.46\pgf@yc}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa+0.48\pgf@xc}{\pgf@ya+0.34\pgf@yc}}
+        \pgfpathmoveto{\pgfpoint{\pgf@xa+0.52\pgf@xc}{\pgf@ya+0.66\pgf@yc}}
+        \pgfpathlineto{\pgfpoint{\pgf@xa+0.64\pgf@xc}{\pgf@ya+0.54\pgf@yc}}
+
+        \pgfusepath{draw}
+    }
+}
+\tikzset{
+    hvac fire damper/.style={
+            hvac,
+            shape=hvac fire damper,
+            minimum width=1.5\hvactikzunit,
+            minimum height=1.5\hvactikzunit,
+        }
+}

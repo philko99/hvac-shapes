@@ -1,10 +1,11 @@
-# M11 symbol backlog — ISO 14617-2 mapping
+# M11 symbol backlog — ISO 14617-2 mapping (+ supplementary norm research)
 
-Reference mapping of the 23 M11-relevant HVAC component names (9 already
-implemented in `hvactikz-ventilation.code.tex`, 14 planned per
-`CHANGELOG.md`) against ISO 14617-2:2025 ("Graphical symbols for diagrams —
-Part 2: Graphical symbols"). Produced by systematic page-by-page inspection
-of the standard (2026-07-04).
+Reference mapping of the 23 M11-relevant HVAC component names against ISO
+14617-2:2025 ("Graphical symbols for diagrams — Part 2: Graphical symbols").
+Produced by systematic page-by-page inspection of the standard (2026-07-04).
+Five names have no ISO 14617-2 entry at all; for those, see the DIN
+EN 12792 / other-standards research note at the bottom of this file
+(2026-07-18) — all 23 are now implemented.
 
 **Key finding:** ISO 14617-2 builds symbols compositionally from a small set
 of basic shapes plus supplementary marks. Several of these 23 names do not
@@ -30,16 +31,16 @@ approximate).
 | 9 | hvac cooler | ✅ implemented | 9.1.1.1 + θ-arrow by analogy | GSD 2501 | 66 | **Implemented (2026-07-06)**: generic coil (same building block as heater) + small θ↓ arrow, mirroring `hvac heater`. |
 | 10 | hvac humidifier | ✅ | 9.1.3.6 | GSD X2503 | 68 | Dashed stub entering top of horizontal pipeline, terminating in a small solid downward triangle with an arrow (spray/injection symbol) where it meets the duct. |
 | 11 | hvac damper | ✅ | 6.2.1.1 (basic) / 6.2.3.1 (multi-leaf) | GSD 2151 / X2151 | 49 | Box (duct cross-section, dashed stubs left/right) containing two parallel ~45° diagonal lines each with a small open circle (pivot) at one end. Simpler single-blade version: one diagonal + one pivot circle. |
-| 12 | hvac fire damper | ❌ | 6.2.3.5 (approx.) | GSD X2155 | 50 | No dedicated fire/smoke damper entry. Closest proxy: standard damper symbol (#11) with a general "safety function" ×-tick added on the blade line. Flag as approximation if used. |
-| 13 | hvac vav | ❌ | — | — | — | No ISO equivalent found anywhere in the document (checked variable-gear, variable-flow-sensor, and variable-leak-valve entries — none relate to air terminals). Needs a compositional symbol (e.g. damper + actuator box in a duct segment), not a single ISO citation. |
+| 12 | hvac fire damper | ✅ implemented | — (see DIN EN 12792 research below) | — | — | **Implemented (2026-07-18)**: no ISO 14617-2 entry exists. Duct box with a single diagonal blade crossed by two short hatch ticks (fire-resistance rating mark), distinguishing it from `hvac damper`'s two parallel pivoting blades — see DIN EN 12792 research note below. |
+| 13 | hvac vav | ✅ implemented | — (see DIN EN 12792 research below) | — | — | **Implemented (2026-07-18)**: no ISO 14617-2 entry exists. Duct box with a symmetric V-shaped taper (variable flow restriction), distinguishing it from `hvac damper` and `hvac shutoff valve` — see DIN EN 12792 research note below. |
 | 14 | hvac heat pump | ✅ | 17.4.1.1 / 17.4.3.1 | GSD 2551 / X2551 | 115 | Small square box containing "θ" followed by an upward arrow (↑). Refrigerator/freezer uses θ↓; reversible unit uses θ↕. |
 | 15 | hvac boiler | ✅ | 17.1.1.1 (basic) / 17.1.3.1 (fired) | GSD 2531 / X2531 | 110–111 | Upright rectangular box (pressure-vessel shell) containing one apex-up triangle (~1/3 box height, centered) — ISO's standard "fired type" mark, reused for fired heaters/columns/boilers alike. Avoid the more composite "boiler with super-heater" (17.1.3.4). |
-| 16 | hvac buffer tank | 🟡 | 13.1.1.2 (flat) / 13.1.1.3 (dished) | GSD 2061 / 2062 | 86 | No dedicated "buffer tank" name exists. Flat-end: plain rectangle. Dished-end (more vessel-like): elongated shape with convex-arc end caps. Draw upright for a vertical buffer tank. |
+| 16 | hvac buffer tank | ✅ implemented | 13.1.1.2 (flat) / 13.1.1.3 (dished) | GSD 2061 / 2062 | 86 | **Implemented (2026-07-18)**: no dedicated "buffer tank" name exists. Drawn as a vertical vessel with a rounded/domed top and flat bottom (the flat-end reading of 13.1.1.2, single rounded end rather than the fully dished 13.1.1.3) — distinguishes it from `hvac expansion vessel` (rounded top AND bottom, plus diaphragm mark). Corroborated by an independent generic-vessel symbol explicitly listing "Pufferspeicher" as a use case — see research note below. |
 | 17 | hvac pump | ✅ implemented | 8.1.1.1 (basic) / 8.1.3.6 (wet-rotor) | GSD 2301 / X2311 | 62, 53 | **Implemented (2026-07-07)**: basic form — open circle bisected by a vertical dashed centerline (shaft axis), pipe through center horizontally. Wet-rotor variant (circled "M" above, connected by a short stem) not drawn. Filed under `hvactikz-heating.code.tex` (hydronic circulation pump), matching the original package's own "Heating shapes" grouping. |
-| 18 | hvac mixing valve | 🟡 | 6.1.1.3 (basic) / 6.1.3.1.2 (actuated) | GSD 2103 / X2102 | 29, 32 | No entry literally named "mixing valve" — correct generic term is "three-way valve". Two apex-to-apex triangles (bowtie) with a short vertical stub from the junction point (third port). Actuated version adds a stem + shallow dome (diaphragm actuator) above. |
+| 18 | hvac mixing valve | ✅ implemented | 6.1.1.3 (basic) / 6.1.3.1.2 (actuated) | GSD 2103 / X2102 | 29, 32 | **Implemented (2026-07-18)**: no entry literally named "mixing valve" — correct generic term is "three-way valve". Two apex-to-apex triangles (bowtie, same base building block as `hvac shutoff valve`) with a short vertical stub from the junction point (third port). Actuated version (stem + shallow dome) not drawn. Corroborated by an independent DIN EN 12792-style symbol overview showing an equivalent three-way-valve pictogram — see research note below. |
 | 19 | hvac shutoff valve | ✅ | 6.1.1.1 | GSD 2101 | 29, 44 (Table 34 "Shut-off valves") | Two triangles touching apex-to-apex (bowtie/hourglass), inline in the pipe, bases flush against the pipe walls. The single most universal valve symbol in the standard. |
 | 20 | hvac radiator | ✅ implemented | 4.6.3.3 | GSD X349 | 26 | **Implemented (2026-07-06)**: no standalone radiator pictogram exists; ISO reuses the generic coil (#6) fed by a twin dashed supply/return pipe pair into a small box. No θ-arrow (unlike heater/cooler) — the twin-pipe connection itself is the distinguishing feature. |
-| 21 | hvac heat meter | ❌ | 19.3.1.3 (approx.) | GSD 834 | 129 | No dedicated heat/energy meter entry in this Part. Closest analogy: generic "integrating (measuring) instrument" — small box with an overlapping smaller rectangle at the upper-left corner (double-frame = totalizing), containing a placeholder unit symbol (ISO's own example uses "m³"; substitute "kWh"/"GJ" by analogy). Flag as approximation. |
+| 21 | hvac heat meter | ✅ implemented | 19.3.1.3 (approx.) | GSD 834 | 129 | **Implemented (2026-07-18)**: no dedicated heat/energy meter entry in ISO 14617-2. Drawn as ISO's generic "integrating (measuring) instrument": small box with an overlapping smaller rectangle at the upper-left corner (double-frame = totalizing). Confirmed as the correct approximation (no single-node pictogram exists anywhere) by two further independent sources — see research note below. |
 | 22 | hvac expansion vessel | ✅ | 13.3.1.1 (basic) / 13.3.3.1 (diaphragm) | GSD 4218 / X2072 | 88 | Vertical "stadium" shape (rectangle with semicircular caps top and bottom). Horizontal line at mid-height with a small downward triangle centered on it (gas-loaded/spring mark) — diaphragm separating gas cushion above from liquid below. |
 | 23 | duct/pipeline conventions | ✅ | 5.2.3.1 (T-joint), 5.2.3.3 (cross), 5.4.1.1 (n branches), 5.4.1.2 (single/double-line transition) | GSD X504, X506, 601, 602 | 19–22 | T-joint: perpendicular stem to a filled dot on the main line. Cross: two lines through one filled dot. n identical branches: "//" tick marks labelled "n". Single/double-line transition: short perpendicular stroke where a duct's schematic switches between centerline and true-scale double-line representation — HVAC's characteristic double-line duct is a drafting convention, not a separate catalogued symbol. |
 
@@ -76,3 +77,57 @@ connection instead of a label). `hvac heat exchanger` was also redrawn
 to use the shared coil (previously an unrelated X-cross, invented before
 the ISO alignment work) since ISO's own "Heat exchanger, condenser"
 symbol example (9.1.3.1, GSD X2501) is literally this same coil in a box.
+
+## Research: other German/international norms for the 5 ISO-less symbols (2026-07-18)
+
+ISO 14617-2 has no entry for `hvac vav`, `hvac fire damper`, `hvac mixing
+valve`, `hvac heat meter`, or `hvac buffer tank`. User asked whether other
+German or international standards define these instead, with two fallback
+working documents as a backstop:
+`/Users/phil/Daten/Literatur/Normen_Richtlinien/Sonstige/samsongroup-symbole-regelungstechnik.pdf`
+(SAMSON AG, "Teil 1: Grundlagen" only — no component pictograms, the
+relevant "Teil 3: Stellventile" was not available) and
+`.../W6_Graphische_Darstellung_von_Anlagen_der_technischen_Gebaeudeausruestung.pdf`
+("Werksnorm 6" of Flughafen Leipzig/Halle, "angelehnt an DIN EN 13779" /
+"DIN EN ISO 10268" — a company-internal but norm-aligned document, 46
+pages, fully read).
+
+**DIN EN 12792** ("Ventilation for buildings — Symbols, terminology and
+graphical symbols", formerly DIN 1946-1, still current — normatively
+referenced by DIN EN 16798-3) turns out to define dedicated symbols for
+two of the five: **volume flow controller** (the `hvac vav` analogue) and
+**fire damper**. Verified visually against a public EN-13779-aligned CAD
+symbol chart (A. Jahnke, "Symbolübersicht RLT EN13799", 3-page sPlan
+drawing): Brandschutzklappe = box with a diagonal blade crossed by hatch
+ticks; Volumenstromregler = box with a V-shaped taper. The same chart also
+shows a three-way/mixing-valve pictogram (bowtie + X-cross overlay),
+corroborating (with a different visual detail) the ISO-based bowtie+stub
+approach already planned for `hvac mixing valve`.
+
+For the remaining two, every source checked (ISO Annex A, DIN 19227
+Teil 1+2 "MSR"-symbols, and W6 itself) independently converges on the same
+non-pictogram answer:
+- **`hvac heat meter`**: no standard defines a single-node symbol. W6
+  shows it as a composite measuring-circle diagram (two temperature-sensor
+  circles + one flow circle + tag letters, per DIN 19227) rather than an
+  icon — confirming the ISO Annex A "integrating instrument" approximation
+  used here is the right level of fidelity for a single-node shape.
+- **`hvac buffer tank`**: no standard defines a dedicated pictogram either.
+  W6 uses a generic "Behälter" vessel (rounded top, flat bottom) and
+  explicitly lists "Pufferspeicher" as an example use — matching the
+  flat-bottom reading of ISO's 13.1.1.2 already chosen here.
+
+Other norms checked with no further contribution to these 5 symbols:
+DIN EN 1861 (refrigeration/heat-pump flow diagrams, complements ISO 14617
+but adds nothing new here), VDI 3814 (building-automation function plans,
+no physical component pictograms).
+
+All 5 symbols implemented 2026-07-18 based on the above. While
+implementing `hvac heat meter`, found and fixed a new variant of the
+PGF scratch-register clobbering bug already documented in `hvactikz.sty`:
+`\pgfpathrectanglecorners` also clobbers `\pgf@xa`/`\pgf@ya` (it resolves
+its first corner argument by writing the result into those registers
+before resolving the second), so calling it twice in one shape with
+corner arguments that reference `\pgf@xa`/`\pgf@xc` silently corrupts the
+second rectangle — both were drawn far outside the node until fixed by
+switching to the package-private `\hvactikz@xa` etc. registers.

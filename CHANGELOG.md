@@ -40,18 +40,32 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Heating shapes: `hvac heat pump`, `hvac boiler`, `hvac shutoff valve`,
   `hvac expansion vessel`, `hvac radiator`, `hvac pump` (all matched to a
   clean ISO 14617-2 entry)
+- Ventilation shapes with no ISO 14617-2 entry, matched instead to DIN EN
+  12792 ("Ventilation for buildings -- Symbols, terminology and graphical
+  symbols", still current -- normatively referenced by DIN EN 16798-3):
+  `hvac vav`, `hvac fire damper`
+- Heating shapes with no ISO 14617-2 entry, drawn as the closest
+  corroborated generic/analogous symbol after checking DIN EN 12792,
+  DIN 19227, and other reference material (see
+  `doc/symbol-backlog.md`): `hvac mixing valve`, `hvac heat meter`,
+  `hvac buffer tank`
 - `doc/symbol-backlog.md`: ISO 14617-2 mapping for all 23 M11-relevant
   symbol names, with status (direct match / shared generic building block /
-  no ISO equivalent) and construction notes
+  no ISO equivalent) and construction notes; extended with DIN EN 12792 /
+  DIN 19227 / other-standards research for the 5 symbols with no ISO
+  14617-2 entry
 - Package documentation (`doc/hvactikz-doc.tex`)
 - Example diagrams (`example/hvac-lueftung.tex`, `example/hvac-heizung.tex`)
 - LPPL 1.3c license
 - Makefile for building documentation and examples
 
-### Not yet implemented
-- `hvac fire damper`, `hvac vav`, `hvac heat meter`, `hvac mixing valve`,
-  `hvac buffer tank` have no clean single-entry ISO 14617-2 match
-  (deprioritised pending direction on compositional/analogous symbols)
+### Fixed
+- `\pgfpathrectanglecorners` clobbers PGF's `\pgf@xa`/`\pgf@ya` scratch
+  registers when called more than once with corner arguments derived from
+  those same registers (found while implementing `hvac heat meter`, whose
+  two overlapping rectangles were drawn far outside the node until fixed
+  via the package-private `\hvactikz@xa` etc. registers) -- see
+  `hvactikz.sty`
 
 ## [0.1.0] - 2025-11-19
 
