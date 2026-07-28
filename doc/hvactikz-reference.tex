@@ -1,0 +1,228 @@
+\documentclass[a4paper]{article}
+\usepackage[margin=1.5cm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{hvactikz}
+
+% Slightly smaller base unit than the package default so rows of up to
+% 5 variants fit within the text width without overflow.
+\pgfkeys{/hvactikz/unit=0.8cm}
+
+% Compact label style for reference cells: name/key=value + CAD-Name (or
+% source note) below the symbol.
+\tikzset{
+    ref label/.style={label={[font=\tiny, align=center]below:#1}}
+}
+
+\title{hvactikz --- Symbol Reference (W6 / SAMSON)}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+\begin{center}
+\small
+Every shape and every W6/SAMSON-catalogued variant this package covers,
+one section per category. Shape name, key/value (if parameterized), and
+the underlying W6/SAMSON CAD-Name or source appear under each symbol. Rows
+are capped at 5 symbols to fit the page -- see
+\texttt{doc/symbol-backlog-w6-samson.md} for construction notes and
+\texttt{CONTRIBUTING.md} for the redraw principle.
+\end{center}
+
+\section{RLT-Anlagen (Ventilation)}
+
+\subsection*{\texttt{hvac filter} / \texttt{hvac moisture remover} / \texttt{hvac silencer} / \texttt{hvac flexible}}
+\begin{center}
+\begin{tikzpicture}[node distance=1.3cm]
+\node[hvac filter, ref label={Filter allgemein\\20F01000}] (n1) {};
+\node[hvac moisture remover, right=of n1, ref label={Tropfenabscheider\\20T01000}] (n2) {};
+\node[hvac silencer, right=of n2, ref label={Schalld\"ampfer\\20A01000}] (n3) {};
+\node[hvac flexible, right=of n3, ref label={Flexibler Anschluss\\(kein W6-Eintrag)}] (n4) {};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{\texttt{hvac fan} (\texttt{housing})}
+\begin{center}
+\begin{tikzpicture}[node distance=1.3cm]
+\node[hvac fan, housing=true, ref label={housing=true (default)\\20V03001}] (n1) {};
+\node[hvac fan, housing=false, right=of n1, ref label={housing=false\\0V03000}] (n2) {};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{\texttt{hvac heater} (\texttt{medium})}
+\begin{center}
+\begin{tikzpicture}[node distance=1.3cm]
+\node[hvac heater, medium=water, ref label={water (default)\\20W01010}] (n1) {};
+\node[hvac heater, medium=steam, right=of n1, ref label={steam\\20W01030}] (n2) {};
+\node[hvac heater, medium=electric, right=of n2, ref label={electric\\20W04020}] (n3) {};
+\node[hvac heater, medium=humidified, right=of n3, ref label={humidified\\20W01040}] (n4) {};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{\texttt{hvac cooler} (\texttt{medium})}
+\begin{center}
+\begin{tikzpicture}[node distance=1.3cm]
+\node[hvac cooler, medium=water, ref label={water (default)\\20W04010}] (n1) {};
+\node[hvac cooler, medium=steam, right=of n1, ref label={steam\\20W04030}] (n2) {};
+\node[hvac cooler, medium=electric, right=of n2, ref label={electric\\20W01020}] (n3) {};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{\texttt{hvac heat exchanger} (\texttt{variant})}
+\begin{center}
+\begin{tikzpicture}[node distance=1.3cm]
+\node[hvac heat exchanger, variant=general, ref label={general (default)\\20W07000}] (n1) {};
+\node[hvac heat exchanger, variant=steam, right=of n1, ref label={steam\\20W07020}] (n2) {};
+\node[hvac heat exchanger, variant=crossflow, right=of n2, ref label={crossflow\\20W07030}] (n3) {};
+\node[hvac heat exchanger, variant=rotary, right=of n3, ref label={rotary\\20W07040}] (n4) {};
+\node[hvac heat exchanger, variant=plate, right=of n4, ref label={plate (Heizung)\\11W02021}] (n5) {};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{\texttt{hvac humidifier} (\texttt{humidifier type})}
+\begin{center}
+\begin{tikzpicture}[node distance=1.3cm]
+\node[hvac humidifier, humidifier type=steam, ref label={steam (default)\\20B01030}] (n1) {};
+\node[hvac humidifier, humidifier type=steamexternal, right=of n1, ref label={steamexternal\\20B11032}] (n2) {};
+\node[hvac humidifier, humidifier type=umlaufsprueh, right=of n2, ref label={umlaufsprueh\\20B01020}] (n3) {};
+\node[hvac humidifier, humidifier type=durchlaufsprueh, right=of n3, ref label={durchlaufsprueh\\20B11011}] (n4) {};
+
+\node[hvac humidifier, humidifier type=durchlaufriesel, below=1.8cm of n1, ref label={durchlaufriesel\\20B01060}] (n5) {};
+\node[hvac humidifier, humidifier type=umlaufriesel, right=of n5, ref label={umlaufriesel\\20B01061}] (n6) {};
+\node[hvac humidifier, humidifier type=zentrifugal, right=of n6, ref label={zentrifugal\\20B01080}] (n7) {};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{\texttt{hvac damper} (\texttt{blade}) / \texttt{hvac fire damper}}
+\begin{center}
+\begin{tikzpicture}[node distance=1.3cm]
+\node[hvac damper, blade=simple, ref label={simple (default)\\20K01010}] (n1) {};
+\node[hvac damper, blade=airtight, right=of n1, ref label={airtight\\20K01020}] (n2) {};
+\node[hvac damper, blade=louvresame, right=of n2, ref label={louvresame\\20K03010}] (n3) {};
+\node[hvac damper, blade=louvreopposed, right=of n3, ref label={louvreopposed\\20F03020}] (n4) {};
+
+\node[hvac damper, blade=check, below=1.8cm of n1, ref label={check\\20R01000}] (n5) {};
+\node[hvac damper, blade=overflow, right=of n5, ref label={overflow\\20R01010}] (n6) {};
+\node[hvac damper, blade=smoke, right=of n6, ref label={smoke\\20Y01020}] (n7) {};
+\node[hvac fire damper, right=of n7, ref label={hvac fire damper\\20Y01011}] (n8) {};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{\texttt{hvac vav} (\texttt{vordruckausgleich} $\times$ \texttt{hilfsenergie})}
+\begin{center}
+\begin{tikzpicture}[node distance=1.3cm]
+\node[hvac vav, ref label={none/none (default)\\20X01000}] (n1) {};
+\node[hvac vav, vordruckausgleich=none, hilfsenergie=selfacting, right=of n1,
+      ref label={none/selfacting\\20X01310}] (n2) {};
+\node[hvac vav, vordruckausgleich=none, hilfsenergie=electric, right=of n2,
+      ref label={none/electric\\20X01320}] (n3) {};
+\node[hvac vav, vordruckausgleich=none, hilfsenergie=pneumatic, right=of n3,
+      ref label={none/pneumatic\\20X01330}] (n4) {};
+
+\node[hvac vav, vordruckausgleich=konstant, below=1.7cm of n1,
+      ref label={konstant/none\\20X01100}] (n5) {};
+\node[hvac vav, vordruckausgleich=konstant, hilfsenergie=selfacting, right=of n5,
+      ref label={konstant/selfacting\\20X01110}] (n6) {};
+\node[hvac vav, vordruckausgleich=konstant, hilfsenergie=electric, right=of n6,
+      ref label={konstant/electric\\20X01120}] (n7) {};
+
+\node[hvac vav, vordruckausgleich=variabel, below=1.7cm of n5,
+      ref label={variabel/none\\20X01200}] (n8) {};
+\node[hvac vav, vordruckausgleich=variabel, hilfsenergie=electric, right=of n8,
+      ref label={variabel/electric\\20X01220}] (n9) {};
+\node[hvac vav, vordruckausgleich=variabel, hilfsenergie=pneumatic, right=of n9,
+      ref label={variabel/pneumatic\\20X01230}] (n10) {};
+\end{tikzpicture}
+\end{center}
+
+\section{Heizungsanlagen (Heating)}
+
+\subsection*{\texttt{hvac shutoff valve} (\texttt{config})}
+\begin{center}
+\begin{tikzpicture}[node distance=1.3cm]
+\node[hvac shutoff valve, ref label={general (default)\\90K01000}] (n1) {};
+\node[hvac shutoff valve, config=balancing, right=of n1,
+      ref label={balancing\\90K01050}] (n2) {};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{\texttt{hvac valve} (\texttt{config}) / \texttt{hvac mixing valve}}
+\begin{center}
+\begin{tikzpicture}[node distance=1.3cm]
+\node[hvac valve, ref label={general (default)\\90X01000}] (n1) {};
+\node[hvac valve, config=capped, right=of n1, ref label={capped\\90X01030}] (n2) {};
+\node[hvac valve, config=balancing, right=of n2, ref label={balancing\\90X01050}] (n3) {};
+\node[hvac valve, config=corner, right=of n3, ref label={corner\\90X02000}] (n4) {};
+
+\node[hvac valve, config=threeway, below=1.7cm of n1, ref label={threeway\\90X03000}] (n5) {};
+\node[hvac valve, config=fourway, right=of n5, ref label={fourway\\90X04000}] (n6) {};
+\node[hvac valve, config=membrane, right=of n6, ref label={membrane\\90X01010}] (n7) {};
+\node[hvac mixing valve, right=of n7, ref label={hvac mixing valve\\(alias: valve+threeway)}] (n8) {};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{\texttt{hvac buffer tank} (\texttt{internal heat exchanger}) / vessels / pump / radiator}
+\begin{center}
+\begin{tikzpicture}[node distance=1.6cm]
+\node[hvac buffer tank, ref label={buffer tank\\internal HX=false\\90B01030}] (n1) {};
+\node[hvac buffer tank, internal heat exchanger=true, right=of n1,
+      ref label={internal HX=true\\90B01030+11W02011}] (n2) {};
+\node[hvac expansion vessel, right=of n2, ref label={expansion vessel\\90B02021}] (n3) {};
+\node[hvac pump, right=of n3, ref label={pump\\90P01000}] (n4) {};
+
+\node[hvac radiator, below=1.7cm of n1, ref label={radiator\\HKRADIT}] (n5) {};
+\node[hvac heat pump, right=1.4cm of n5, ref label={heat pump\\(no W6 entry)}] (n6) {};
+\node[hvac boiler, right=of n6, ref label={boiler\\(no W6 entry)}] (n7) {};
+\end{tikzpicture}
+\end{center}
+
+\section{Regelungstechnik (SAMSON / DIN 19227)}
+
+\subsection*{Stellantriebe, Regler, Messkreis, motorisierte Klappe}
+\begin{center}
+\begin{tikzpicture}[node distance=1.4cm]
+\node[hvac actuator hand, ref label={actuator hand}] (n1) {};
+\node[hvac actuator membrane, right=of n1, ref label={actuator membrane}] (n2) {};
+\node[hvac actuator motor, right=of n2, ref label={actuator motor}] (n3) {};
+\node[hvac controller, right=of n3, ref label={controller (Regler)}] (n4) {};
+
+\node[hvac measuring point, below=1.7cm of n1, ref label={measuring point\\location=atmedium}] (n5) {};
+\node[hvac measuring point, location=atsurface, right=of n5,
+      ref label={measuring point\\location=atsurface}] (n6) {};
+\node[hvac heat meter, right=of n6, ref label={heat meter\\(alias: measuring point)}] (n7) {};
+\node[hvac motorized damper, right=of n7, ref label={motorized damper}] (n8) {};
+\end{tikzpicture}
+\end{center}
+
+\section{Leitungen und Farbcodierung (Tabellen 1.3 / 3.3)}
+
+\begin{center}
+\begin{tikzpicture}
+\draw[hvac duct]        (0,7)  -- (3,7)  node[right, font=\tiny] {hvac duct};
+\draw[hvac duct arrow]  (0,6.4)-- (3,6.4)node[right, font=\tiny] {hvac duct arrow};
+\draw[hvac duct double] (0,5.8)-- (3,5.8)node[right, font=\tiny] {hvac duct double};
+
+\draw[hvac duct au]  (0,5.0) -- (3,5.0) node[right, font=\tiny] {hvac duct au -- Au\ss enluft};
+\draw[hvac duct vau] (0,4.4) -- (3,4.4) node[right, font=\tiny] {hvac duct vau -- vorbeh. Au\ss enluft};
+\draw[hvac duct fo]  (0,3.8) -- (3,3.8) node[right, font=\tiny] {hvac duct fo -- Fortluft};
+\draw[hvac duct nfo] (0,3.2) -- (3,3.2) node[right, font=\tiny] {hvac duct nfo -- nachbeh. Fortluft};
+\draw[hvac duct ab]  (0,2.6) -- (3,2.6) node[right, font=\tiny] {hvac duct ab -- Abluft};
+\draw[hvac duct nab] (0,2.0) -- (3,2.0) node[right, font=\tiny] {hvac duct nab -- nachbeh. Abluft};
+\draw[hvac duct um]  (0,1.4) -- (3,1.4) node[right, font=\tiny] {hvac duct um -- Umluft};
+\draw[hvac duct mi]  (0,0.8) -- (3,0.8) node[right, font=\tiny] {hvac duct mi -- Mischluft};
+\draw[hvac duct zu]  (0,0.2) -- (3,0.2) node[right, font=\tiny] {hvac duct zu -- Zuluft, unbehandelt};
+
+\draw[hvac duct zu, hvac stage 1] (7,7)   -- (10,7)   node[right, font=\tiny] {hvac stage 1 (1. Behandlungsstufe)};
+\draw[hvac duct zu, hvac stage 2] (7,6.4) -- (10,6.4) node[right, font=\tiny] {hvac stage 2};
+\draw[hvac duct zu, hvac stage 3] (7,5.8) -- (10,5.8) node[right, font=\tiny] {hvac stage 3};
+\draw[hvac duct zu, hvac stage 4] (7,5.2) -- (10,5.2) node[right, font=\tiny] {hvac stage 4};
+
+\draw[hvac pipe hvl]  (7,4.0) -- (10,4.0) node[right, font=\tiny] {hvac pipe hvl -- Heizungsvorlauf};
+\draw[hvac pipe hrl]  (7,3.4) -- (10,3.4) node[right, font=\tiny] {hvac pipe hrl -- Heizungsr\"ucklauf};
+\draw[hvac pipe fwvl] (7,2.8) -- (10,2.8) node[right, font=\tiny] {hvac pipe fwvl -- Fernw\"arme-Vorlauf};
+\draw[hvac pipe fwrl] (7,2.2) -- (10,2.2) node[right, font=\tiny] {hvac pipe fwrl -- Fernw\"arme-R\"ucklauf};
+\end{tikzpicture}
+\end{center}
+
+\end{document}
