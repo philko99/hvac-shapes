@@ -14,11 +14,27 @@
 \section{Overview}
 
 \texttt{hvactikz} provides \textsc{pgf}/TikZ shapes and styles for drawing
-HVAC (heating, ventilation, air conditioning) system diagrams. Symbols are
-inspired by the graphical symbol conventions of ISO~14617
-(\emph{Graphical symbols for diagrams}), redrawn from their functional
-description rather than traced from the standard's artwork --- see
-\texttt{CONTRIBUTING.md} for the project's symbol-source principle.
+HVAC (heating, ventilation, air conditioning) system diagrams. Symbols
+follow the graphical conventions of \emph{Werksnorm 6} (W6, "Graphische
+Darstellung von Anlagen der technischen Gebäudeausrüstung", angelehnt an
+DIN~EN~13779 / DIN~EN~ISO~10268) and SAMSON AG's "Begriffe und Symbole der
+Regelungstechnik" (DIN~19226/19227/19221) --- closer to what real plant
+schematics actually use than the earlier ISO~14617-2-based design (see
+\texttt{doc/symbol-backlog.md} for that superseded mapping). Symbols are
+redrawn from their functional description rather than traced from either
+source's artwork --- see \texttt{CONTRIBUTING.md} for the project's
+symbol-source principle, and \texttt{doc/symbol-backlog-w6-samson.md} for
+the full W6/SAMSON construction notes.
+
+Several component families are parameterized: one shape covers multiple
+W6 CAD-catalogued variants via \texttt{/tikz} keys read at draw time (e.g.
+\texttt{medium}, \texttt{blade}, \texttt{config}), rather than one shape
+name per variant. For example:
+
+\begin{verbatim}
+\node[hvac heater, medium=steam] {};
+\node[hvac valve, config=fourway] {};
+\end{verbatim}
 
 All symbol dimensions are expressed as multiples of a single base unit,
 settable via the \texttt{/hvactikz/unit} key (default \texttt{1cm}):
@@ -58,6 +74,30 @@ settable via the \texttt{/hvactikz/unit} key (default \texttt{1cm}):
 \node[below=0.6cm of da, font=\small]  {\texttt{hvac damper}};
 \node[below=0.6cm of va, font=\small]  {\texttt{hvac vav}};
 \node[below=0.6cm of fd, font=\small]  {\texttt{hvac fire damper}};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Variant keys}
+
+\texttt{hvac heater}/\texttt{hvac cooler} take a \texttt{medium} key
+(\texttt{water} default, \texttt{steam}, \texttt{electric}, and
+\texttt{humidified} on heater only); \texttt{hvac heat exchanger} takes
+\texttt{variant} (\texttt{general} default, \texttt{steam},
+\texttt{crossflow}, \texttt{rotary}, \texttt{plate}); \texttt{hvac
+humidifier} takes \texttt{humidifier type} (\texttt{steam} default plus 6
+more); \texttt{hvac damper} takes \texttt{blade}; \texttt{hvac vav} takes
+\texttt{vordruckausgleich} and \texttt{hilfsenergie}; \texttt{hvac fan}
+takes \texttt{housing} (\texttt{true} default, \texttt{false} for the bare
+W6 \texttt{0V03000} pictogram). See
+\texttt{doc/symbol-backlog-w6-samson.md} for every value.
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.5cm]
+\node[hvac heater, medium=electric]                     (e1) {};
+\node[hvac cooler, medium=steam, right=of e1]            (e2) {};
+\node[hvac humidifier, humidifier type=zentrifugal, right=of e2] (e3) {};
+\node[hvac vav, vordruckausgleich=konstant, hilfsenergie=pneumatic, right=of e3] (e4) {};
+\node[hvac fan, housing=false, right=of e4]              (e5) {};
 \end{tikzpicture}
 \end{center}
 
@@ -102,11 +142,64 @@ shapes:
 \end{tikzpicture}
 \end{center}
 
-\section{Symbols without an ISO 14617-2 equivalent}
+\texttt{hvac shutoff valve} (W6 \texttt{90K01000} "Absperrklappe") and
+\texttt{hvac valve} (the borderless W6 \texttt{90X0****} "Armatur" bowtie
+family, \texttt{config} key: \texttt{general} default, \texttt{capped},
+\texttt{balancing}, \texttt{corner}, \texttt{threeway}, \texttt{fourway},
+\texttt{membrane}) are two visually different devices --- see
+\texttt{doc/symbol-backlog-w6-samson.md} Part D if migrating from the
+pre-W6 release, where \texttt{hvac shutoff valve} was the bowtie.
+\texttt{hvac mixing valve} is a compatibility alias for
+\texttt{hvac valve, config=threeway}.
 
-\texttt{hvac vav}, \texttt{hvac fire damper}, \texttt{hvac mixing valve},
-\texttt{hvac heat meter}, and \texttt{hvac buffer tank} have no dedicated
-symbol in ISO 14617-2 -- see \texttt{doc/symbol-backlog.md} for the
-DIN EN 12792/analogous sources used for each instead.
+\begin{center}
+\begin{tikzpicture}[node distance=1.2cm]
+\node[hvac valve]                             (v1) {};
+\node[hvac valve, config=fourway, right=of v1] (v2) {};
+\node[hvac valve, config=membrane, right=of v2] (v3) {};
+\node[hvac shutoff valve, right=1.6cm of v3]  (v4) {};
+\end{tikzpicture}
+\end{center}
+
+\section{Control shapes (SAMSON / DIN 19227)}
+
+Reference: SAMSON AG "Begriffe und Symbole der Regelungstechnik", Teil 1.
+The three actuator shapes are standalone stem+head nodes meant to be
+stacked above a valve/damper node and joined with a plain line --
+matching how SAMSON itself draws "Armatur mit Membranantrieb" -- rather
+than being fused into the valve shape itself.
+
+\begin{center}
+\begin{tikzpicture}[node distance=2.2cm]
+\node[hvac actuator hand]                          (a1) {};
+\node[hvac actuator membrane, right=of a1]         (a2) {};
+\node[hvac actuator motor,    right=of a2]         (a3) {};
+\node[hvac controller,        right=of a3]         (a4) {};
+\node[hvac measuring point,   right=of a4]         (a5) {};
+
+\node[below=0.6cm of a1, font=\tiny] {\texttt{hvac actuator hand}};
+\node[below=0.6cm of a2, font=\tiny] {\texttt{hvac actuator membrane}};
+\node[below=0.6cm of a3, font=\tiny] {\texttt{hvac actuator motor}};
+\node[below=0.6cm of a4, font=\tiny] {\texttt{hvac controller}};
+\node[below=0.6cm of a5, font=\tiny] {\texttt{hvac measuring point}};
+
+\node[hvac motorized damper, below=2.2cm of a1] (a6) {};
+\node[below=0.6cm of a6, font=\tiny] {\texttt{hvac motorized damper}};
+
+\node[hvac shutoff valve, right=2.5cm of a6] (v)  {};
+\node[hvac actuator membrane, above=0mm of v] (av) {};
+\draw (v.north) -- (av.south);
+\node[right=2mm of v, font=\small, align=left]
+    {stacked composition:\\ valve node + actuator node + connecting line};
+\end{tikzpicture}
+\end{center}
+
+\section{Duct/pipe colour coding (W6 Tabellen 1.3 / 3.3)}
+
+\texttt{hvactikz-ducts.code.tex} also defines colour- and dash-coded path
+styles for the W6 Luftart (RLT) and Leitungsart (Heizung) conventions,
+e.g.\ \texttt{hvac duct au}, \texttt{hvac duct zu}, \texttt{hvac pipe hvl},
+\texttt{hvac pipe hrl} -- see \texttt{doc/symbol-backlog-w6-samson.md}
+Parts C/D for the full colour/dash table.
 
 \end{document}

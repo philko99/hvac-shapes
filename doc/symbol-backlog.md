@@ -1,3 +1,9 @@
+> **Superseded (2026-07-27):** the package's active design reference is now
+> `symbol-backlog-w6-samson.md` (W6 / SAMSON, matching real plant schematics
+> more closely than ISO 14617-2 in practice). This document is kept for
+> historical traceability only — do not use it to implement or review new
+> shapes.
+
 # M11 symbol backlog — ISO 14617-2 mapping (+ supplementary norm research)
 
 Reference mapping of the 23 M11-relevant HVAC component names against ISO

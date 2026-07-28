@@ -1,12 +1,28 @@
 \documentclass[tikz, border=5pt]{standalone}
+\usetikzlibrary{positioning}
 \usepackage{hvactikz}
 
 \begin{document}
-% Placeholder: heating-specific shapes (boiler, pump, radiator, ...) are
-% not implemented yet -- see hvactikz-heating.code.tex and the M11 symbol
-% backlog (Sprint 3+). This example only exercises the generic duct styles
-% so the build stays green until real heating shapes land.
-\begin{tikzpicture}
-\draw[hvac duct arrow] (0,0) -- (4,0) node[midway, above, font=\small] {heating example: TODO};
+\begin{tikzpicture}[node distance=12mm]
+\node[hvac boiler]                                       (boiler) {};
+\node[hvac pump, right=of boiler]                        (pump)   {};
+\node[hvac shutoff valve, right=of pump]                 (valve)  {};
+\node[hvac actuator membrane, above=0mm of valve]        (act)    {};
+\node[hvac buffer tank, internal heat exchanger=true,
+      right=16mm of valve]                               (buffer) {};
+\node[hvac expansion vessel, above=8mm of buffer]         (exp)    {};
+\node[hvac heat meter, right=16mm of buffer]              (meter)  {};
+\node[hvac valve, config=threeway, right=16mm of meter]   (mix)    {};
+\node[hvac radiator, right=16mm of mix]                   (rad)    {};
+
+\draw (valve.north)  -- (act.south);
+\draw[hvac pipe hvl] (boiler.east) -- (pump.west);
+\draw[hvac pipe hvl] (pump.east)   -- (valve.west);
+\draw[hvac pipe hvl] (valve.east)  -- (buffer.west);
+\draw[hvac pipe hvl] (buffer.north)-- (exp.south);
+\draw[hvac pipe hvl] (buffer.east) -- (meter.west);
+\draw[hvac pipe hvl] (meter.east)  -- (mix.west);
+\draw[hvac pipe hvl] (mix.east)    -- (rad.west);
+\draw[hvac pipe hrl] (rad.south)   -- ++(0,-10mm) -| (boiler.south);
 \end{tikzpicture}
 \end{document}

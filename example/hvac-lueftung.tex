@@ -4,15 +4,22 @@
 
 \begin{document}
 \begin{tikzpicture}[node distance=2cm]
-\node[hvac filter]                        (filter) {};
-\node[hvac heat exchanger, right=of filter] (hx)     {};
-\node[hvac fan,            right=of hx]     (fan)    {};
-\node[hvac silencer,       right=of fan]    (sil)    {};
+\node[hvac filter]                                        (filter) {};
+\node[hvac heat exchanger, right=of filter]               (hx)     {};
+\node[hvac heater, medium=steam, right=of hx]             (heater) {};
+\node[hvac humidifier, right=of heater]                   (humid)  {};
+\node[hvac fan,            right=of humid]                (fan)    {};
+\node[hvac silencer,       right=of fan]                  (sil)    {};
+\node[hvac vav, vordruckausgleich=variabel, hilfsenergie=electric,
+      right=of sil]                                       (vav)    {};
 
 \draw[hvac duct arrow] (filter.west) ++(-1.5,0) -- (filter.west);
 \draw[hvac duct]       (filter.east) -- (hx.west);
-\draw[hvac duct]       (hx.east)     -- (fan.west);
+\draw[hvac duct]       (hx.east)     -- (heater.west);
+\draw[hvac duct]       (heater.east) -- (humid.west);
+\draw[hvac duct]       (humid.east)  -- (fan.west);
 \draw[hvac duct]       (fan.east)    -- (sil.west);
-\draw[hvac duct arrow] (sil.east)    -- ++(1.5,0);
+\draw[hvac duct]       (sil.east)    -- (vav.west);
+\draw[hvac duct arrow] (vav.east)    -- ++(1.5,0);
 \end{tikzpicture}
 \end{document}

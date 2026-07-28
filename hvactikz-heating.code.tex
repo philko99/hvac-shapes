@@ -122,13 +122,18 @@
         }
 }
 
-% SHAPE: Absperrventil
+% SHAPE: Absperrklappe (parameterized: config = general | balancing)
 % ----------------------------------------------------------------------------
-% Reference: ISO 14617-2 "Two-way valve", Entry 6.1.1.1, GSD 2101 (the
-% plain, unactuated form catalogued under Table 34 "Shut-off valves"),
-% p.29/44: two triangles touching apex-to-apex, forming a horizontal
-% bowtie/hourglass, inline in the pipe -- the single most universal valve
-% symbol in the standard.
+% CORRECTION (2026-07-27): this shape was originally mapped to the bowtie
+% (ISO "Two-way valve" / W6 90X01000 "Ventil bzw. Armaturen allgemein"),
+% which is now `hvac valve, config=general` instead (see below) -- the
+% user's CAD-name list assigns `hvac shutoff valve` to W6 3.2 "Absperrklappe"
+% (90K01000) instead, a visually different butterfly-damper pictogram: a
+% duct/pipe box (unlike the borderless valve family) containing a single
+% diagonal blade + a small filled dot at the pivot point. The
+% "zur Einregulierung" variant (90K01050, Strangregulierventil) adds a small
+% adjustment-orifice mark, reusing \hvactikz@const@balancing from
+% `hvac valve` below since it is the same mark idea.
 \pgfdeclareshape{hvac shutoff valve}{
     \inheritsavedanchors[from=rectangle]
     \inheritanchorborder[from=rectangle]
@@ -156,19 +161,22 @@
         \pgf@yc=\pgf@yb%
         \advance\pgf@yc by -\pgf@ya%
 
-        % Linkes Dreieck (Spitze zeigt zur Mitte)
         \pgfpathmoveto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
-        \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
-        \pgfpathlineto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.8\pgf@yc}}
-        \pgfpathlineto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
-
-        % Rechtes Dreieck (Spitze zeigt zur Mitte)
-        \pgfpathmoveto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
-        \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
         \pgfpathlineto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.8\pgf@yc}}
-        \pgfpathlineto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
+
+        \ifx\hvactikz@config\hvactikz@const@balancing
+            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.55\pgf@xc}{\pgf@ya+0.15\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.7\pgf@xc}{\pgf@ya+0.3\pgf@yc}}
+            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.55\pgf@xc}{\pgf@ya+0.3\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.7\pgf@xc}{\pgf@ya+0.15\pgf@yc}}
+        \fi
 
         \pgfusepath{draw}
+
+        % Gefüllter Drehpunkt -- zuletzt, da \pgfpathcircle \pgf@xa/\pgf@ya
+        % intern überschreibt (siehe hvactikz.sty), nichts danach braucht sie
+        \pgfpathcircle{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}{0.06\pgf@yc}
+        \pgfusepath{fill}
     }
 }
 \tikzset{
@@ -176,22 +184,144 @@
             hvac,
             shape=hvac shutoff valve,
             minimum width=1.5\hvactikzunit,
-            minimum height=0.8\hvactikzunit,
+            minimum height=1.5\hvactikzunit,
+            config=general,
+        }
+}
+
+% SHAPE: Armatur (parameterized: config = general | capped | balancing |
+% corner | threeway | fourway | membrane)
+% ----------------------------------------------------------------------------
+% Reference: W6 3.2 Armatur family, pp. 24-25 -- the bowtie family that
+% `hvac shutoff valve` was originally (wrongly) mapped to, see the
+% correction note above. Borderless, like the original bowtie reading (no
+% duct/pipe box -- these sit directly inline on a pipe line).
+%   general (90X01000, default): apex-to-apex bowtie.
+%   capped (90X01030, mit Sicherung/Kappenventil): bowtie + a small "T" mark
+%     on top (locking cap).
+%   balancing (90X01050, Strangregulierventil): bowtie + a small adjustment-
+%     orifice mark inside the right triangle (same mark as
+%     `hvac shutoff valve, config=balancing`).
+%   corner (90X02000, Eckform): a 90°-bent pipe/duct corner with a single
+%     triangle sitting at the bend -- a different topology, not a bowtie.
+%   threeway (90X03000, Dreiwege -- what `hvac mixing valve` used to be):
+%     bowtie + a third triangle, apex pointing up into the same centre
+%     junction from below.
+%   fourway (90X04000, Vierwege): bowtie extended to all four sides
+%     (pinwheel of four triangles meeting at the centre).
+%   membrane (90X01010, Membran-Armatur): bowtie with the left triangle
+%     filled solid instead of open outline.
+\pgfdeclareshape{hvac valve}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    \backgroundpath{
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+        \pgf@xc=\pgf@xb%
+        \advance\pgf@xc by -\pgf@xa%
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+
+        \ifx\hvactikz@config\hvactikz@const@corner
+            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.1\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.9\pgf@yc}}
+            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.3\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.65\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.65\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.3\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
+        \else\ifx\hvactikz@config\hvactikz@const@membrane
+            % Linkes Dreieck gefüllt zuerst zeichnen und flushen
+            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.8\pgf@yc}}
+            \pgfpathclose
+            \pgfusepath{fill,draw}
+            % Rechtes Dreieck offen
+            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.8\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
+        \else
+            % Basis-Bowtie (allgemein/capped/balancing/threeway/fourway)
+            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.8\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
+            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.8\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
+
+            \ifx\hvactikz@config\hvactikz@const@capped
+                \pgfpathmoveto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.85\pgf@yc}}
+                \pgfpathmoveto{\pgfpoint{\pgf@xa+0.4\pgf@xc}{\pgf@ya+0.85\pgf@yc}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.6\pgf@xc}{\pgf@ya+0.85\pgf@yc}}
+            \fi
+            \ifx\hvactikz@config\hvactikz@const@balancing
+                \pgfpathmoveto{\pgfpoint{\pgf@xa+0.62\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.7\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+                \pgfpathmoveto{\pgfpoint{\pgf@xa+0.62\pgf@xc}{\pgf@ya+0.65\pgf@yc}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.7\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+            \fi
+            \ifx\hvactikz@config\hvactikz@const@threeway
+                \pgfpathmoveto{\pgfpoint{\pgf@xa+0.35\pgf@xc}{\pgf@ya}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.65\pgf@xc}{\pgf@ya}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.35\pgf@xc}{\pgf@ya}}
+            \fi
+            \ifx\hvactikz@config\hvactikz@const@fourway
+                \pgfpathmoveto{\pgfpoint{\pgf@xa+0.35\pgf@xc}{\pgf@yb}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.65\pgf@xc}{\pgf@yb}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.35\pgf@xc}{\pgf@yb}}
+                \pgfpathmoveto{\pgfpoint{\pgf@xa+0.35\pgf@xc}{\pgf@ya}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.65\pgf@xc}{\pgf@ya}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.35\pgf@xc}{\pgf@ya}}
+            \fi
+        \fi\fi
+
+        \pgfusepath{draw}
+    }
+}
+\tikzset{
+    hvac valve/.style={
+            hvac,
+            shape=hvac valve,
+            minimum width=1.5\hvactikzunit,
+            minimum height=1.2\hvactikzunit,
+            config=general,
         }
 }
 
 % SHAPE: Ausdehnungsgefäß
 % ----------------------------------------------------------------------------
-% Reference: ISO 14617-2 "Accumulator, expansion vessel -- Diaphragm type,
-% gas loaded", Entry 13.3.3.1, GSD X2072 (basic shell "Accumulator vessel",
-% Entry 13.3.1.1, GSD 4218), p.88: a vertical "stadium" shape (rectangle
-% with semicircular caps top and bottom) with a horizontal line at
-% mid-height and a small downward-pointing triangle centred on it (diaphragm
-% separating the gas cushion above from the liquid below).
+% Reference: W6 3.2 "Membran-Ausdehnungsgefäß" (90B02021): simpler than the
+% ISO-era reading -- a vertical vessel with a rounded/domed top and flat
+% bottom (the SAME silhouette family as \hvac buffer tank below, not a
+% stadium shape rounded on both ends), plus a single horizontal line near
+% the top marking the diaphragm. No mid-height gas-spring triangle mark --
+% that was the ISO reading, not W6's.
 %
-% NOTE: like \pgfpathcurveto and \pgfpathcircle, \pgfpatharc clobbers PGF's
-% \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb scratch registers -- corner/size values
-% are copied into the package-private \hvactikz@xa etc. registers first.
+% NOTE: \pgfpatharc clobbers PGF's \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb scratch
+% registers -- corner/size values are copied into the package-private
+% \hvactikz@xa etc. registers first.
 \pgfdeclareshape{hvac expansion vessel}{
     \inheritsavedanchors[from=rectangle]
     \inheritanchorborder[from=rectangle]
@@ -217,24 +347,18 @@
         \hvactikz@yc=\hvactikz@yb%
         \advance\hvactikz@yc by -\hvactikz@ya%
 
-        % Stadion-Form: gerade Seiten + Halbkreis-Kappen oben/unten
+        % Gerade Seiten + Halbkreis-Kappe oben, flacher Boden unten
         \pgfmathsetmacro{\hvvesselrad}{0.5*\hvactikz@xc}
-        \pgfpathmoveto{\pgfpoint{\hvactikz@xa}{\hvactikz@ya+0.5\hvactikz@xc}}
+        \pgfpathmoveto{\pgfpoint{\hvactikz@xa}{\hvactikz@ya}}
         \pgfpathlineto{\pgfpoint{\hvactikz@xa}{\hvactikz@yb-0.5\hvactikz@xc}}
         \pgfpatharc{180}{0}{\hvvesselrad pt}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xb}{\hvactikz@ya+0.5\hvactikz@xc}}
-        \pgfpatharc{0}{-180}{\hvvesselrad pt}
+        \pgfpathlineto{\pgfpoint{\hvactikz@xb}{\hvactikz@ya}}
         \pgfpathclose
+        \pgfusepath{draw}
 
-        % Membran (Diaphragma) bei mittlerer Höhe
-        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.15\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.85\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}
-
-        % Gasfeder-Markierung: kleines Dreieck mit Spitze nach unten
-        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.4\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@ya+0.38\hvactikz@yc}}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.6\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}
-
+        % Membran (Diaphragma) nahe der Oberkante
+        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.15\hvactikz@xc}{\hvactikz@yb-0.25\hvactikz@yc}}
+        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.85\hvactikz@xc}{\hvactikz@yb-0.25\hvactikz@yc}}
         \pgfusepath{draw}
     }
 }
@@ -249,13 +373,15 @@
 
 % SHAPE: Heizkörper
 % ----------------------------------------------------------------------------
-% Reference: ISO 14617-2 "Two pipelines (inlet and outlet) connected to a
-% heat exchanger or heating radiator", Entry 4.6.3.3, GSD X349, p.26: no
-% standalone radiator pictogram exists -- ISO reuses the generic coil (see
-% \hvactikz@coilpath in hvactikz-ventilation.code.tex) fed by a twin dashed
-% supply/return pipe pair. No theta-arrow here (unlike heater/cooler): the
-% twin-pipe connection is itself what distinguishes this from a plain
-% heat exchanger box.
+% Reference: W6 3.2 "Radiatoren-Heizflächen" (HKRADIT): a plain elongated
+% horizontal bar (elevation view of a radiator/convector, seen face-on),
+% filled with short evenly-spaced vertical tick hatching along its length --
+% not a coil-in-box with twin dashed supply/return pipes. W6 offers three
+% flavours of this bar by hatch density/pattern (Flachheizkörper: thin
+% unhatched bar; Konvektor: dotted hatch; Radiator: fine vertical-line
+% hatch, used here since "radiator" is this shape's own name) -- a
+% substantially simpler, more recognizable redesign than the previous
+% WRG-derived coil block.
 \pgfdeclareshape{hvac radiator}{
     \inheritsavedanchors[from=rectangle]
     \inheritanchorborder[from=rectangle]
@@ -270,59 +396,47 @@
     \inheritanchor[from=rectangle]{south west}
 
     \backgroundpath{
+        \pgfpathrectanglecorners{\southwest}{\northeast}
+
         \pgf@process{\southwest}%
-        \hvactikz@xa=\pgf@x%
-        \hvactikz@ya=\pgf@y%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
         \pgf@process{\northeast}%
-        \hvactikz@xb=\pgf@x%
-        \hvactikz@yb=\pgf@y%
-        \hvactikz@xc=\hvactikz@xb%
-        \advance\hvactikz@xc by -\hvactikz@xa%
-        \hvactikz@yc=\hvactikz@yb%
-        \advance\hvactikz@yc by -\hvactikz@ya%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+        \pgf@xc=\pgf@xb%
+        \advance\pgf@xc by -\pgf@xa%
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
 
-        % Coil-Box in der unteren Hälfte
-        \pgfpathrectanglecorners{\pgfpoint{\hvactikz@xa}{\hvactikz@ya}}{\pgfpoint{\hvactikz@xb}{\hvactikz@ya+0.5\hvactikz@yc}}
-        \pgf@xa=\hvactikz@xa%
-        \pgf@ya=\hvactikz@ya%
-        \pgf@xc=\hvactikz@xc%
-        \pgf@yc=0.5\hvactikz@yc%
-        \hvactikz@coilpath
-        \pgfusepath{draw}
+        % Feine vertikale Schraffur über die gesamte Länge
+        \foreach \i in {1,...,9}{
+                \pgfpathmoveto{\pgfpoint{\pgf@xa+\i*0.1\pgf@xc}{\pgf@ya+0.15\pgf@yc}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+\i*0.1\pgf@xc}{\pgf@ya+0.85\pgf@yc}}
+            }
 
-        % Vor-/Rücklauf: gestrichelte Doppelleitung von oben
-        \pgfsetdash{{2pt}{2pt}}{0pt}
-        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.3\hvactikz@xc}{\hvactikz@yb}}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.3\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}
-        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.7\hvactikz@xc}{\hvactikz@yb}}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.7\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}
         \pgfusepath{draw}
-        \pgfsetdash{}{0pt}
     }
 }
 \tikzset{
     hvac radiator/.style={
             hvac,
             shape=hvac radiator,
-            minimum width=1.5\hvactikzunit,
-            minimum height=2\hvactikzunit,
+            minimum width=3\hvactikzunit,
+            minimum height=0.6\hvactikzunit,
         }
 }
 
 % SHAPE: Pumpe
 % ----------------------------------------------------------------------------
-% Reference: ISO 14617-2 "Liquid pump", Entry 8.1.1.1, GSD 2301, p.62: a
-% plain open circle bisected by a vertical dashed centerline (the shaft
-% axis), with the pipe passing through the circle's centre horizontally.
-% No internal marks distinguish this from a fan/compressor at the basic
-% symbol level except by context -- this is the standard's circulator/pump
-% representation. Filed under heating (not ventilation) since it is used
-% for hydronic circulation pumps here, matching the original package's own
-% "Heating shapes" grouping in CHANGELOG.md.
-%
-% NOTE: \pgfpathcircle clobbers PGF's \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb
-% scratch registers (see hvactikz.sty) -- corner/size values are copied
-% into the package-private \hvactikz@xa etc. registers first.
+% Reference: W6 3.2 "Flüssigkeitspumpe" (90P01000): circle + single diagonal
+% chord -- the same \hvactikz@rotorpath building block as \hvac fan (see
+% hvactikz-ventilation.code.tex). W6 reuses this one "rotating machine"
+% pictogram for fans, compressors, and liquid pumps alike, distinguished
+% only by context/label. Replaces the ISO-era dashed-shaft-axis reading.
+% Filed under heating (not ventilation) since it is used for hydronic
+% circulation pumps here, matching the original package's own "Heating
+% shapes" grouping in CHANGELOG.md.
 \pgfdeclareshape{hvac pump}{
     \inheritsavedanchors[from=rectangle]
     \inheritanchorborder[from=rectangle]
@@ -350,17 +464,9 @@
         \hvactikz@yc=\hvactikz@yb%
         \advance\hvactikz@yc by -\hvactikz@ya%
 
-        % Kreis (Pumpengehäuse)
-        \pgfmathsetmacro{\hvpumprad}{0.35*\hvactikz@yc}
-        \pgfpathcircle{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}{\hvpumprad pt}
-        \pgfusepath{draw}
+        \hvactikz@rotorpath
 
-        % Gestrichelte Achslinie
-        \pgfsetdash{{2pt}{2pt}}{0pt}
-        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@ya+0.15\hvactikz@yc}}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@ya+0.85\hvactikz@yc}}
         \pgfusepath{draw}
-        \pgfsetdash{}{0pt}
     }
 }
 \tikzset{
@@ -374,144 +480,48 @@
 
 % SHAPE: Dreiwege-/Mischventil
 % ----------------------------------------------------------------------------
-% Reference: ISO 14617-2 "Three-way valve", Entry 6.1.1.3, GSD 2103, p.29:
-% the same apex-to-apex bowtie as \hvac shutoff valve, plus a short stub
-% from the junction point marking the third port. Corroborated by a
-% DIN EN 12792-style symbol overview showing an equivalent three-way-valve
-% pictogram for the same device (see doc/symbol-backlog.md).
-\pgfdeclareshape{hvac mixing valve}{
-    \inheritsavedanchors[from=rectangle]
-    \inheritanchorborder[from=rectangle]
-    \inheritanchor[from=rectangle]{center}
-    \inheritanchor[from=rectangle]{north}
-    \inheritanchor[from=rectangle]{south}
-    \inheritanchor[from=rectangle]{west}
-    \inheritanchor[from=rectangle]{east}
-    \inheritanchor[from=rectangle]{north east}
-    \inheritanchor[from=rectangle]{north west}
-    \inheritanchor[from=rectangle]{south east}
-    \inheritanchor[from=rectangle]{south west}
-
-    \backgroundpath{
-        \pgfpathrectanglecorners{\southwest}{\northeast}
-
-        \pgf@process{\southwest}%
-        \pgf@xa=\pgf@x%
-        \pgf@ya=\pgf@y%
-        \pgf@process{\northeast}%
-        \pgf@xb=\pgf@x%
-        \pgf@yb=\pgf@y%
-        \pgf@xc=\pgf@xb%
-        \advance\pgf@xc by -\pgf@xa%
-        \pgf@yc=\pgf@yb%
-        \advance\pgf@yc by -\pgf@ya%
-
-        % Linkes Dreieck (Spitze zeigt zur Mitte)
-        \pgfpathmoveto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
-        \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.55\pgf@yc}}
-        \pgfpathlineto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.75\pgf@yc}}
-        \pgfpathlineto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
-
-        % Rechtes Dreieck (Spitze zeigt zur Mitte)
-        \pgfpathmoveto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
-        \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.55\pgf@yc}}
-        \pgfpathlineto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.75\pgf@yc}}
-        \pgfpathlineto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
-
-        % Stichleitung zum dritten Anschluss (Mischport)
-        \pgfpathmoveto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.55\pgf@yc}}
-        \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya}}
-
-        \pgfusepath{draw}
-    }
-}
+% `hvac mixing valve` is now an alias for `hvac valve, config=threeway`
+% (see the Armatur family above, W6 3.2 "Dreiwegeventil", 90X03000) --
+% kept as its own style name for backward compatibility with existing M11
+% diagrams, rather than a separate shape body.
 \tikzset{
     hvac mixing valve/.style={
             hvac,
-            shape=hvac mixing valve,
+            shape=hvac valve,
             minimum width=1.5\hvactikzunit,
             minimum height=1.2\hvactikzunit,
+            config=threeway,
         }
 }
 
-% SHAPE: Wärmemengenzähler
-% ----------------------------------------------------------------------------
-% No ISO 14617-2 entry exists for this device (see doc/symbol-backlog.md,
-% Entry 19.3.1.3 "integrating instrument" is the closest analogy). Reference:
-% a small instrument box with a second, smaller box overlapping its upper-
-% left corner -- ISO's own "double frame = totalizing/integrating" convention
-% for measuring instruments, applied here since it is also the only
-% single-node approximation corroborated across independent sources
-% (ISO Annex A instrument family, DIN 19227 measuring-circle notation) --
-% none of which define a dedicated heat-meter pictogram (see backlog).
-%
-% NOTE: \pgfpathrectanglecorners ALSO clobbers PGF's \pgf@xa/\pgf@ya scratch
-% registers, same as \pgfpathcurveto/\pgfpathcircle/\pgfpatharc (see
-% hvactikz.sty) -- it resolves its first corner argument by writing the
-% result into \pgf@xa/\pgf@ya before resolving the second, so a second call
-% whose own corner arguments still reference \pgf@xa/\pgf@xc picks up the
-% first call's leftover value instead of the shape's original corner
-% (confirmed empirically: without this fix both rectangles below were drawn
-% far outside the node, offset by the first call's resolved corner). Corner/
-% size values are computed into the package-private \hvactikz@xa etc.
-% registers first and referenced only from there.
-\pgfdeclareshape{hvac heat meter}{
-    \inheritsavedanchors[from=rectangle]
-    \inheritanchorborder[from=rectangle]
-    \inheritanchor[from=rectangle]{center}
-    \inheritanchor[from=rectangle]{north}
-    \inheritanchor[from=rectangle]{south}
-    \inheritanchor[from=rectangle]{west}
-    \inheritanchor[from=rectangle]{east}
-    \inheritanchor[from=rectangle]{north east}
-    \inheritanchor[from=rectangle]{north west}
-    \inheritanchor[from=rectangle]{south east}
-    \inheritanchor[from=rectangle]{south west}
-
-    \backgroundpath{
-        \pgf@process{\southwest}%
-        \hvactikz@xa=\pgf@x%
-        \hvactikz@ya=\pgf@y%
-        \pgf@process{\northeast}%
-        \hvactikz@xb=\pgf@x%
-        \hvactikz@yb=\pgf@y%
-        \hvactikz@xc=\hvactikz@xb%
-        \advance\hvactikz@xc by -\hvactikz@xa%
-        \hvactikz@yc=\hvactikz@yb%
-        \advance\hvactikz@yc by -\hvactikz@ya%
-
-        % Hauptgehäuse (Anzeigeinstrument)
-        \pgfpathrectanglecorners
-        {\pgfpoint{\hvactikz@xa+0.15\hvactikz@xc}{\hvactikz@ya+0.1\hvactikz@yc}}
-        {\pgfpoint{\hvactikz@xa+0.9\hvactikz@xc}{\hvactikz@ya+0.85\hvactikz@yc}}
-
-        % Zweites, überlappendes Gehäuse oben links (Summierfunktion)
-        \pgfpathrectanglecorners
-        {\pgfpoint{\hvactikz@xa+0.05\hvactikz@xc}{\hvactikz@ya+0.65\hvactikz@yc}}
-        {\pgfpoint{\hvactikz@xa+0.4\hvactikz@xc}{\hvactikz@ya+0.95\hvactikz@yc}}
-
-        \pgfusepath{draw}
-    }
-}
+% `hvac heat meter` is now an alias for `hvac measuring point` (see
+% hvactikz-control.code.tex): both W6 (p.23 example) and SAMSON (Bild 13)
+% independently show heat metering as a DIN 19227 EMSR measuring circle,
+% not as a nested-rectangle instrument icon -- see
+% doc/symbol-backlog-w6-samson.md Part E, #20/#26. Kept as its own style
+% name for backward compatibility with existing M11 diagrams.
 \tikzset{
     hvac heat meter/.style={
             hvac,
-            shape=hvac heat meter,
+            shape=hvac measuring point,
             minimum width=1.2\hvactikzunit,
             minimum height=1.2\hvactikzunit,
+            location=atmedium,
         }
 }
 
-% SHAPE: Pufferspeicher
+% SHAPE: Pufferspeicher (parameterized: internal heat exchanger = false | true)
 % ----------------------------------------------------------------------------
-% No ISO 14617-2 entry exists specifically named "buffer tank" (closest
-% generic vessel entries: 13.1.1.2/13.1.1.3, see backlog). Reference instead:
-% a vertical vessel with a rounded/domed top and flat bottom -- the generic
-% "Behälter" (storage vessel) convention explicitly listing "Pufferspeicher"
-% as an example use, corroborated by a DIN EN ISO 10268-aligned symbol
-% overview (see doc/symbol-backlog.md). Distinguished from
-% \hvac expansion vessel (rounded top AND bottom, plus diaphragm mark) by
-% having only one rounded end.
+% Reference: W6 3.2 "Behälter" (90B01030): a vertical vessel with a rounded/
+% domed top and flat bottom -- the generic "Behälter" (storage vessel)
+% convention explicitly listing "Pufferspeicher" as an example use.
+% Distinguished from \hvac expansion vessel (also rounded-top/flat-bottom
+% since the W6 pass, but with an added diaphragm line) by having no
+% diaphragm mark at all in the default case.
+% With internal heat exchanger=true (90B01030 + 11W02011 "Wärmetauscher in
+% Behältern"): adds a Σ/zigzag coil mark inside the vessel (the composite
+% "buffer tank with internal heat exchanger" reading from the user's
+% CAD-name list, see doc/symbol-backlog-w6-samson.md Part D).
 %
 % NOTE: \pgfpatharc clobbers PGF's \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb scratch
 % registers (see hvactikz.sty) -- corner/size values are copied into the
@@ -548,8 +558,18 @@
         \pgfpatharc{180}{0}{\hvbufferrad pt}
         \pgfpathlineto{\pgfpoint{\hvactikz@xb}{\hvactikz@ya}}
         \pgfpathclose
-
         \pgfusepath{draw}
+
+        % Interner Wärmetauscher (Σ/Zickzack-Spirale, 11W02011)
+        \ifx\hvactikz@internalhx\hvactikz@const@true
+            \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.25\hvactikz@xc}{\hvactikz@ya+0.65\hvactikz@yc}}
+            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.75\hvactikz@xc}{\hvactikz@ya+0.65\hvactikz@yc}}
+            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.25\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}
+            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.75\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}
+            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.25\hvactikz@xc}{\hvactikz@ya+0.35\hvactikz@yc}}
+            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.75\hvactikz@xc}{\hvactikz@ya+0.35\hvactikz@yc}}
+            \pgfusepath{draw}
+        \fi
     }
 }
 \tikzset{
@@ -558,5 +578,6 @@
             shape=hvac buffer tank,
             minimum width=1\hvactikzunit,
             minimum height=2\hvactikzunit,
+            internal heat exchanger=false,
         }
 }

@@ -60,6 +60,93 @@
 \newdimen\hvactikz@yc
 
 % ============================================================================
+% VARIANT KEYS (W6/SAMSON parameterized shape families)
+% ============================================================================
+% Several W6 component families (heater, cooler, WRG, humidifier, damper,
+% Volumenstromregler, valve, fan/pump housing, ...) draw one base pictogram
+% plus small marks that vary by medium/actuation/configuration. Rather than
+% one \pgfdeclareshape per CAD-catalogued variant, each family is a SINGLE
+% shape whose \backgroundpath branches on package-private macros -- set via
+% plain pgfkeys `.store in` keys registered directly under /tikz (no `.cd`
+% path-switching, which would otherwise leak into a node's later options).
+%
+% Convention:
+%   1. Register the key once, package-wide, with `.store in`:
+%        \pgfkeys{/tikz/medium/.store in=\hvactikz@medium}
+%      (shared across families where the same word means the same thing,
+%      e.g. `medium` for heater/cooler/WRG; family-specific names otherwise,
+%      e.g. `blade`, `vordruckausgleich`, `hilfsenergie`, `config`.)
+%   2. Each family's own `/.style` sets an explicit default value for every
+%      key it reads -- REQUIRED, not optional: TikZ processes a node's
+%      option list left-to-right and \tikzset inserts a style's own
+%      key-value list in place, so a node that doesn't override the key
+%      would otherwise silently inherit whatever the previous node with the
+%      same key last set. Setting the default inside the style, before the
+%      user's own override (which appears later in the same option list),
+%      is what makes `\node[hvac heater, medium=steam]` resolve correctly.
+%   3. `\backgroundpath` compares the macro against pre-defined constant
+%      macros with `\ifx` (see \hvactikz@const@* below), not string/token
+%      list equality some other way -- `\ifx` on two macros both `\def`'d
+%      to the same literal text is the standard plain-TeX-safe comparison.
+\def\hvactikz@const@water{water}
+\def\hvactikz@const@steam{steam}
+\def\hvactikz@const@electric{electric}
+\def\hvactikz@const@humidified{humidified}
+\def\hvactikz@const@none{none}
+\def\hvactikz@const@selfacting{selfacting}
+\def\hvactikz@const@pneumatic{pneumatic}
+\def\hvactikz@const@konstant{konstant}
+\def\hvactikz@const@variabel{variabel}
+\def\hvactikz@const@true{true}
+\def\hvactikz@const@false{false}
+% hvac heat exchanger (variant)
+\def\hvactikz@const@general{general}
+\def\hvactikz@const@crossflow{crossflow}
+\def\hvactikz@const@rotary{rotary}
+\def\hvactikz@const@plate{plate}
+% hvac humidifier (humidifier type) -- Dampfbefeuchter reuses \hvactikz@const@steam
+\def\hvactikz@const@umlaufsprueh{umlaufsprueh}
+\def\hvactikz@const@durchlaufsprueh{durchlaufsprueh}
+\def\hvactikz@const@steamexternal{steamexternal}
+\def\hvactikz@const@durchlaufriesel{durchlaufriesel}
+\def\hvactikz@const@umlaufriesel{umlaufriesel}
+\def\hvactikz@const@zentrifugal{zentrifugal}
+% hvac damper (blade)
+\def\hvactikz@const@simple{simple}
+\def\hvactikz@const@airtight{airtight}
+\def\hvactikz@const@fire{fire}
+\def\hvactikz@const@smoke{smoke}
+\def\hvactikz@const@louvresame{louvresame}
+\def\hvactikz@const@louvreopposed{louvreopposed}
+\def\hvactikz@const@check{check}
+\def\hvactikz@const@overflow{overflow}
+% hvac valve (config) -- reuses \hvactikz@const@general for the plain
+% bowtie; \hvac shutoff valve also reuses \hvactikz@const@balancing for its
+% own Strangregulierventil variant (90K01050)
+\def\hvactikz@const@capped{capped}
+\def\hvactikz@const@balancing{balancing}
+\def\hvactikz@const@corner{corner}
+\def\hvactikz@const@threeway{threeway}
+\def\hvactikz@const@fourway{fourway}
+\def\hvactikz@const@membrane{membrane}
+% hvac measuring point (location)
+\def\hvactikz@const@atmedium{atmedium}
+\def\hvactikz@const@atsurface{atsurface}
+
+\pgfkeys{
+    /tikz/medium/.store in=\hvactikz@medium,
+    /tikz/blade/.store in=\hvactikz@blade,
+    /tikz/vordruckausgleich/.store in=\hvactikz@vordruckausgleich,
+    /tikz/hilfsenergie/.store in=\hvactikz@hilfsenergie,
+    /tikz/config/.store in=\hvactikz@config,
+    /tikz/housing/.store in=\hvactikz@housing,
+    /tikz/variant/.store in=\hvactikz@variant,
+    /tikz/humidifier type/.store in=\hvactikz@humidifiertype,
+    /tikz/internal heat exchanger/.store in=\hvactikz@internalhx,
+    /tikz/location/.store in=\hvactikz@location,
+}
+
+% ============================================================================
 % BASE STYLE
 % ============================================================================
 
@@ -83,5 +170,6 @@
 \input{hvactikz-ventilation.code.tex}
 \input{hvactikz-ducts.code.tex}
 \input{hvactikz-heating.code.tex}
+\input{hvactikz-control.code.tex}
 
 \endinput
