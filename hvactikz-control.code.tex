@@ -226,21 +226,115 @@
         }
 }
 
-% SHAPE: Messkreis (parameterized: location = atmedium | atsurface)
+% SHAPE: Messkreis (parameterized: location = medium | surface,
+% messort = vor ort | schaltschrank | warte)
 % ----------------------------------------------------------------------------
 % Reference: SAMSON Bild 13 / W6 2.x (EMSR-Stellen-Kennzeichnung, DIN 19227
-% Teil 1): a small circle on the end of a stem line, with an optional
-% horizontal underline at the connection point when the measuring point
-% sits at the pipe/duct surface (atsurface) rather than in the medium
-% (atmedium, default). A horizontal rule inside the circle reserves two
-% rows for Kennbuchstaben (top, e.g. "TIC") / EMSR-Stellen-Nummer (bottom)
-% -- content is supplied by the user via the node's own text, not baked
-% into the shape. General-purpose primitive; `hvac heat meter` is just one
-% labelled instance of it (see hvactikz-heating.code.tex).
+% Teil 1): a small circle (or, for long Kennbuchstaben, a horizontally
+% stretched "Langloch"/stadium -- see below) on the end of a stem line. A
+% horizontal rule inside the circle reserves two rows for Kennbuchstaben
+% (top, e.g. "TIC") / EMSR-Stellen-Nummer (bottom) -- content is supplied
+% by the user via the node's own text, not baked into the shape.
+% General-purpose primitive; `hvac heat meter` is just one labelled
+% instance of it (see hvactikz-heating.code.tex).
 %
-% NOTE: \pgfpathcircle clobbers PGF's \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb
-% scratch registers (see hvactikz.sty) -- corner/size values are copied
-% into the package-private \hvactikz@xa etc. registers first.
+% Corrected 2026-07-28: the circle's radius (0.42x the box width) left only
+% a ~16%-of-height stem on the original 1x1-unit box, so the (then-called)
+% atsurface underline (at 0.15 of box height) sat almost exactly on the
+% circle's own boundary -- the two location values were visually
+% indistinguishable. Box made taller (1.3x width) and the underline moved
+% down to 0.06 of box height, close to the true stem/pipe connection
+% point, for a clearly visible gap between the two.
+%
+% RESTRUCTURED 2026-08-11 (scaffolding only, per the user -- the actual
+% location=surface / messort marks below are drawn by hand, not by me):
+% 1. `location` renamed atmedium/atsurface -> medium/surface (shorter).
+%    location=surface: user-drawn small circle at the end of the lower
+%    stem line, black border + white fill, own anchor at its centre --
+%    NOT implemented below yet, only the \ifx branch is scaffolded.
+% 2. NEW `messort` key (DIN 19227 Teil 1): vor ort (default, no mark) |
+%    schaltschrank (single underline under the Kennbuchstaben) | warte
+%    (double underline) -- "Unterstreichung" = a horizontal line from
+%    circle-edge to circle-edge, directly below the Kennbuchstaben row.
+%    Scaffolded below, not drawn.
+% 3. Circle -> capsule ("Langloch"): `\inheritsavedanchors[from=rectangle]`
+%    already auto-grows the node's width to fit wide Kennbuchstaben text
+%    (confirmed empirically -- inherited rectangle sizing reads the node's
+%    text box + inner sep like any other tikz node, no shape code needed
+%    for that part). The OLD circle draw derived its radius from the
+%    box's current width (0.42*\hvactikz@xc), so a text-driven width
+%    increase just inflated the whole circle uniformly (confirmed with an
+%    isolated test: a "PDISA"-labelled node grew into a bigger true
+%    circle, not a stretched capsule). Fixed by decoupling: the cap
+%    radius (\hvmprad, from the shared \hvactikz@measuringradius macro --
+%    see just above \hvactikz@measuringcapsulepath) is now a FIXED value
+%    in \hvactikzunit terms, independent of the box's current width, and
+%    \hvactikz@measuringcapsulepath below draws two semicircular end caps
+%    of that fixed radius bridged by straight top/bottom segments -- the
+%    bridge length is max(0, width-2*radius), so the path degenerates to
+%    a plain circle whenever the box isn't wider than the default circle
+%    (short Kennbuchstaben) and only becomes a visible Langloch once wide
+%    text pushes the box past that width, exactly the "je nach Anzahl der
+%    Kennbuchstaben" behaviour asked for.
+%
+% CORRECTED 2026-08-18 (3 rounds, same day, all from user reports with
+% screenshots -- see hvactikz-heating.code.tex `hvac heat meter` for the
+% width it must stay consistent with):
+% 1. Shape was too big / never reached a true-circle state with empty
+%    text: the old radius (0.42\hvactikzunit) didn't match the old
+%    minimum width (1\hvactikzunit), so the capsule always kept a small
+%    nonzero bridge. Outer size is now a hard spec: minimum height=
+%    1\hvactikzunit, with the radius defined as a FRACTION of the box's
+%    own CURRENT height (R * \hvactikz@yc, R below), not a fixed
+%    \hvactikzunit-relative constant -- this way diameter=stem=R*2*height
+%    holds automatically for ANY minimum height a caller sets (e.g. `hvac
+%    heat meter`'s larger 1.2\hvactikzunit), not just one hardcoded
+%    default. A caller only needs minimum width = 2*R*height to get a
+%    true circle with empty text. Computed independently in
+%    \anchor{text} (from its own \pgf@ya/\pgf@yb) and in \backgroundpath
+%    (from the already-computed \hvactikz@yc), since the two run with
+%    different register sets available -- but both must use the SAME R,
+%    or they drift apart exactly like the old two-independent-literals
+%    version did (found and fixed once already this same day).
+% 2. R was initially 0.25 (diameter=height/2=width exactly, matching the
+%    user's original "diameter = stem length" spec precisely) but at
+%    font=\tiny + the resulting small absolute diameter (e.g. 0.4cm at
+%    unit=0.8cm), two lines of Kennbuchstaben/EMSR-Nummer text visibly
+%    overflowed the top of the circle -- confirmed with a high-res crop
+%    of the real reference doc, not just eyeballing a thumbnail. User
+%    asked to enlarge the circle WITHOUT changing the outer minimum
+%    height=1\hvactikzunit footprint, i.e. give the circle a bigger
+%    fraction of the existing height at the stem's expense (breaking the
+%    literal "diameter = stem length" equality in favour of "diameter >
+%    stem length", still both summing to the fixed total height). R
+%    raised to 0.3 (diameter=0.6*height, stem=0.4*height) -- minimum
+%    width raised to 0.6\hvactikzunit to match (was 0.5).
+% 3. `hvac measuring point` also never had a defined `inner sep` --
+%    pgf's default inner sep is a FIXED absolute length, not tied to the
+%    node's own font, and at font=\tiny next to this shape's small
+%    circle it was comparatively huge, forcing the box wider than needed
+%    and triggering the Langloch bridge even for short 3-4 letter
+%    Kennbuchstaben like "TIC" (an inner-sep bug, not a text-length one).
+%    Set to 0.03\hvactikzunit in the `/.style` below -- confirmed "TIC"
+%    stays circular and "PDISAHL" (7 chars) still correctly stretches.
+%
+% NOTE: \pgfpathcircle/\pgfpatharc clobber PGF's
+% \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb scratch registers (see hvactikz.sty) --
+% corner/size values are copied into the package-private \hvactikz@xa etc.
+% registers first, and the capsule path below is built entirely from plain
+% \pgfmathsetmacro decimal macros (\hvmp..., same convention as
+% \hvactikz@tankbasepath's \hvvesselradx/\hvvesselrady), not raw
+% \pgf@xa/etc, since it calls \pgfpatharc twice.
+\def\hvactikz@measuringcapsulepath{%
+    \pgfmathsetmacro{\hvmplcx}{\hvmpcx-\hvmpbridge*0.5}%
+    \pgfmathsetmacro{\hvmprcx}{\hvmpcx+\hvmpbridge*0.5}%
+    \pgfpathmoveto{\pgfpoint{\hvmplcx pt}{\hvmpcy pt+\hvmprad pt}}%
+    \pgfpathlineto{\pgfpoint{\hvmprcx pt}{\hvmpcy pt+\hvmprad pt}}%
+    \pgfpatharc{90}{-90}{\hvmprad pt}%
+    \pgfpathlineto{\pgfpoint{\hvmplcx pt}{\hvmpcy pt-\hvmprad pt}}%
+    \pgfpatharc{270}{90}{\hvmprad pt}%
+    \pgfpathclose%
+}
 \pgfdeclareshape{hvac measuring point}{
     \inheritsavedanchors[from=rectangle]
     \inheritanchorborder[from=rectangle]
@@ -254,6 +348,76 @@
     \inheritanchor[from=rectangle]{south east}
     \inheritanchor[from=rectangle]{south west}
 
+    % Override the inherited `text` anchor (this is the point tikz
+    % actually places the node's own content at -- confirmed empirically,
+    % NOT the same as `center`): rectangle's default centres content on
+    % the WHOLE bounding box (circle/capsule + stem below), so with the
+    % stem eating a third of the box height, Kennbuchstaben/EMSR-Nummer
+    % text rendered visibly low, with the dividing line sitting near the
+    % TOP of the text block instead of between its two rows (found
+    % 2026-08-11 from a user report with a screenshot, confirmed via an
+    % isolated \Large-font test overlaying the real `.text` anchor against
+    % the shape's own \hvmpcy formula -- the two were nowhere near each
+    % other). Pinned here to (cx, cy) using the SAME formula as \hvmpcy in
+    % \backgroundpath below, so two-line `{Kennbuchstaben\\EMSR-Nummer}`
+    % text (with `align=center`) is centred on the circle/capsule and
+    % straddles the dividing line correctly regardless of font size or
+    % box height. Plain \pgf@xa/ya/xb/yb here, not \hvactikz@xa/etc: this
+    % anchor block doesn't call any of the register-clobbering primitives
+    % listed in hvactikz.sty (no arc/circle/dash/arrow here), so the
+    % generic scratch registers are safe to use directly.
+    \anchor{text}{
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+        \pgf@x=.5\pgf@xa%
+        \advance\pgf@x by .5\pgf@xb%
+        % Compensate a real tikz quirk (found 2026-08-18, user report
+        % "text ist noch immer sw ausgerichtet" after the (cx,cy) fix
+        % above -- confirmed via a crosshair render: (cx,cy) itself WAS
+        % correct, but the text grew rightward from it instead of being
+        % centred on it). Root cause, confirmed by reading
+        % tikz.code.tex's `\tikz@align@end@check` (~line 4246): multi-
+        % line `align=` content is built as `\vbox{\halign{...}}`, and a
+        % TeX box's own placement reference is its LEFT edge/baseline,
+        % not its centre -- each line is individually centred WITHIN the
+        % halign column via `\hfil##\hfil`, but the vbox as a whole is
+        % still placed left-edge-first. Plain single-line node text
+        % doesn't hit this (different, `\ifvoid` code path in the same
+        % macro), which is why this only showed up once Kennbuchstaben/
+        % EMSR-Nummer became two lines. \wd\pgfnodeparttextbox is the
+        % finished, already-typeset text block's width at this point in
+        % \pgfmultipartnode's execution (this anchor runs as part of
+        % content placement, after the box is built) -- shifting left by
+        % half of it converts the box's own left-edge reference into a
+        % true centre reference.
+        \advance\pgf@x by -.5\wd\pgfnodeparttextbox%
+        \pgf@y=\pgf@yb%
+        \advance\pgf@y by -.3\pgf@yc%
+        % Same class of bug, vertical axis (found 2026-08-18, immediately
+        % after the horizontal fix above -- user: text still sits above
+        % the dividing line). A TeX box is placed at (left edge,
+        % BASELINE), not at its vertical centre either -- for the
+        % `\vbox{\halign{...}}` two-line construction, that baseline is
+        % the baseline of the LAST line ("EMSR-Nummer"), so without
+        % compensation nearly the whole block (both lines' ascenders,
+        % the interline skip, "Kennbuchstaben"'s full height) sits ABOVE
+        % the placement point and only the last line's small descender
+        % depth sits below it. Same fix idiom as pgf's own built-in
+        % rectangle shape uses for ITS "mid"/"center" anchors (see
+        % pgfmoduleshapes.code.tex): shift by half of (ht-dp) to convert
+        % a baseline reference into a true vertical-centre-of-ht+dp
+        % reference. \ht/\dp\pgfnodeparttextbox reflect the finished box
+        % at this point, same as \wd above.
+        \advance\pgf@y by -.5\ht\pgfnodeparttextbox%
+        \advance\pgf@y by .5\dp\pgfnodeparttextbox%
+    }
+
     \backgroundpath{
         \pgf@process{\southwest}%
         \hvactikz@xa=\pgf@x%
@@ -266,35 +430,105 @@
         \hvactikz@yc=\hvactikz@yb%
         \advance\hvactikz@yc by -\hvactikz@ya%
 
-        \pgfmathsetmacro{\hvmprad}{0.42*\hvactikz@xc}
+        \pgfmathsetmacro{\hvmprad}{0.3*\hvactikz@yc}%
+        \pgfmathsetmacro{\hvmpbridge}{max(0,\hvactikz@xc-2*\hvmprad)}%
+        \pgfmathsetmacro{\hvmpcx}{\hvactikz@xa+0.5\hvactikz@xc}%
+        \pgfmathsetmacro{\hvmpcy}{\hvactikz@yb-\hvmprad}%
 
         % Stiel
-        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@ya}}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@yb-2*\hvmprad pt}}
+        \pgfpathmoveto{\pgfpoint{\hvmpcx pt}{\hvactikz@ya}}
+        \pgfpathlineto{\pgfpoint{\hvmpcx pt}{\hvmpcy pt-\hvmprad pt}}
         \pgfusepath{draw}
 
-        \ifx\hvactikz@location\hvactikz@const@atsurface
-            \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.35\hvactikz@xc}{\hvactikz@ya+0.15\hvactikz@yc}}
-            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.65\hvactikz@xc}{\hvactikz@ya+0.15\hvactikz@yc}}
-            \pgfusepath{draw}
+        % location=surface: small circle at the end of the stem line,
+        % black border + white fill, centred at (xa+0.5xc, ya) -- i.e.
+        % exactly the stem's own lower endpoint.
+        %
+        % CORRECTED 2026-08-21 (user's own first draft used
+        % \pgfmathsetlength{\hvmps@xa}{...} etc., which errored
+        % "Undefined control sequence" -- \pgfmathsetlength needs its
+        % target to be a PRE-DECLARED dimen register, via \newdimen,
+        % unlike \pgfmathsetmacro which \def's a new plain-decimal macro
+        % on the spot and needs no pre-declaration. Switched to
+        % \pgfmathsetmacro (with explicit "pt" suffixes where the
+        % resulting decimals are used in \pgfpoint/\pgfpathcircle),
+        % matching the convention already used everywhere else in this
+        % package for this kind of one-off, local-to-one-branch value
+        % -- e.g. \hvmprad, \hvdomerad, \hvmotorrad -- rather than
+        % adding a new permanent \newdimen register for something only
+        % ever used in this one \ifx branch.
+        % Also added the fill (white, wrapped in its own group so it
+        % doesn't leak into the capsule/dividing-line draws below): the
+        % first draft only had `\pgfusepath{draw}`, an unfilled ring --
+        % per DIN 19227 this mark needs to be OPAQUE (it commonly sits
+        % where a duct/pipe line would otherwise show through), not just
+        % outlined.
+        \ifx\hvactikz@location\hvactikz@const@surface
+            \pgfmathsetmacro{\hvmpsxa}{\hvactikz@xa+0.5\hvactikz@xc}
+            \pgfmathsetmacro{\hvmpsya}{\hvactikz@ya}
+            \pgfmathsetmacro{\hvmpsxb}{0.04*\hvactikz@xc}
+            {\pgfsetfillcolor{white}%
+            \pgfpathcircle{\pgfpoint{\hvmpsxa pt}{\hvmpsya pt}}{\hvmpsxb pt}%
+            \pgfusepath{fill,draw}}%
         \fi
 
-        % Messstellenkreis mit horizontaler Teilungslinie -- Kreis zuletzt,
-        % siehe Scratch-Register-Hinweis
-        \pgfpathcircle{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@yb-\hvmprad pt}}{\hvmprad pt}
+        % Messstellenkreis/-langloch mit horizontaler Teilungslinie --
+        % capsule zuletzt, siehe Scratch-Register-Hinweis oben
+        \hvactikz@measuringcapsulepath
         \pgfusepath{draw}
-        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc-\hvmprad pt}{\hvactikz@yb-\hvmprad pt}}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc+\hvmprad pt}{\hvactikz@yb-\hvmprad pt}}
-        \pgfusepath{draw}
+
+        % TODO (user, hand-drawn): messort=schaltschrank/warte -- a
+        % horizontal line from circle/capsule-edge to circle/capsule-edge
+        % (same span as the dividing line above), directly below the
+        % Kennbuchstaben row (i.e. somewhere between \hvmpcy and
+        % \hvmpcy+\hvmprad). schaltschrank = one such line, warte = two.
+        % Nothing drawn here yet, scaffolding only.
+        \ifx\hvactikz@messort\hvactikz@const@schaltschrank
+            \pgfpathmoveto{\pgfpoint{\hvactikz@xa}{\hvmpcy pt}}
+            \pgfpathlineto{\pgfpoint{\hvactikz@xb}{\hvmpcy pt}}
+            \pgfusepath{draw}
+        \fi
+        \ifx\hvactikz@messort\hvactikz@const@warte
+            \pgfpathmoveto{\pgfpoint{\hvactikz@xa}{\hvmpcy pt}}
+            \pgfpathlineto{\pgfpoint{\hvactikz@xb}{\hvmpcy pt}}
+            \pgfusepath{draw}
+        \fi
     }
 }
 \tikzset{
     hvac measuring point/.style={
             hvac,
             shape=hvac measuring point,
-            minimum width=1\hvactikzunit,
+            minimum width=0.6\hvactikzunit,
             minimum height=1\hvactikzunit,
-            location=atmedium,
+            % pgf's default inner sep is a FIXED absolute length (not tied
+            % to the node's own font) -- confirmed empirically 2026-08-18
+            % that at the package's small font it is comparatively huge
+            % next to this shape's small circle, forcing the box wider
+            % than needed and triggering the Langloch stretch
+            % (`\hvmpbridge`) even for a short 3-4 letter Kennbuchstaben
+            % label like "TIC" -- NOT a text-length problem, an inner-sep
+            % one. Overridden here to something \hvactikzunit-relative
+            % (scales with the rest of the shape) and small enough that
+            % short labels stay circular.
+            %
+            % CORRECTED 2026-08-21 (user report: longer Kennbuchstaben
+            % like "PDISAHL" touch the Langloch's rounded ends with no
+            % visible gap, confirmed via render): xsep and ysep split
+            % apart instead of one shared `inner sep` -- xsep raised to
+            % give text some breathing room from the rounded ends
+            % (visible as the capsule's straight top/bottom "horizontal
+            % lines" extending a bit further than the tightest possible
+            % fit); ysep deliberately left at the old smaller value,
+            % since the R=0.3/height-relative radius fit was already
+            % separately tuned for the vertical axis and unrelated to
+            % this complaint -- growing ysep too would risk reopening
+            % that (already twice-fixed) vertical fit instead of just
+            % fixing the horizontal one asked for here.
+            inner xsep=0.12\hvactikzunit,
+            inner ysep=0.03\hvactikzunit,
+            location=medium,
+            messort=vor ort,
         }
 }
 

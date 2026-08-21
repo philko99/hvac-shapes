@@ -5,6 +5,91 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added (2026-08-11 to 2026-08-21: `hvac measuring point` maturation)
+- New `location`/`messort` keys (DIN 19227 Teil 1): `location` renamed
+  `atmedium`/`atsurface` -> `medium`/`surface` (shorter); `messort` =
+  `vor ort` (default) / `schaltschrank` / `warte` added (the
+  `schaltschrank`/`warte` underline marks are scaffolded but not drawn
+  yet -- left for hand-drawing, see the shape's own comments).
+- `location=surface`: small white-filled, black-bordered circle at the
+  stem's connection point (opaque, so it correctly hides a duct/pipe
+  line it sits on top of).
+- Circle -> "Langloch" (stadium/capsule) auto-stretch: the shape now
+  degenerates to a true circle for short Kennbuchstaben and smoothly
+  stretches into a capsule for longer ones, instead of a fixed-radius
+  circle that either clipped long labels or never fully closed for
+  short ones.
+- `\hvactikzfont` (`hvactikz.sty`): a sub-`\tiny` font size for
+  in-diagram text, using a locally-scoped switch to Latin Modern (plain
+  Computer Modern only ships in fixed discrete sizes and silently
+  rounds anything below 5pt back up to 5pt).
+- `README.md`: quick-start example, installation (no CTAN release yet),
+  module/category overview, the `\hvactikzunit` and pgfkeys-variant-key
+  concepts, build targets, pointers to `CONTRIBUTING.md` and
+  `doc/symbol-backlog-w6-samson.md`.
+
+### Fixed (2026-08-18 to 2026-08-21: `hvac measuring point` text placement & sizing)
+- The shape never defined its own `text` anchor, so node content
+  silently fell back to centring on the *whole* bounding box (circle +
+  stem), not just the circle -- added a proper `\anchor{text}` override.
+- That anchor's radius was a fixed `\hvactikzunit`-relative constant,
+  decoupled from whatever `minimum height` a caller (e.g. `hvac heat
+  meter`'s larger override) actually used, producing a capsule that
+  never degenerated to a true circle even with empty text. Radius is
+  now derived from each node's own current height instead.
+- Multi-line `align=center` content (`{Kennbuchstaben\\EMSR-Nummer}`)
+  rendered offset from the intended centre, both vertically and
+  horizontally: tikz builds aligned multi-line content as a plain
+  `\vbox{\halign{...}}`, and a TeX box's native placement reference is
+  its left edge/baseline, not its visual centre. Compensated in
+  `\anchor{text}` using the finished text box's own `\wd`/`\ht`/`\dp`.
+- `inner sep` split into separate `inner xsep`/`inner ysep`: a single
+  shared value either let short labels (e.g. "TIC") over-stretch the
+  Langloch unnecessarily, or let longer ones (e.g. "PDISAHL") touch the
+  capsule's rounded ends with no margin -- tuned independently per axis.
+
+### Added (2026-07-29 to 2026-08-01: connection-point anchors)
+- `hvac valve`: `inlet`/`outlet1`/`outlet2`/`outlet3` named anchors
+  across all `config` variants (bowtie/corner/threeway/fourway).
+- `hvac buffer tank`: `bottom`/`left`/`upper right`/`lower right` named
+  anchors (positional rather than flow-direction names, since the
+  `internal heat exchanger=false` case reuses the same two physical
+  connections for both directions).
+
+### Fixed (2026-07-28 to 2026-08-18: various rendering bugs found post-redesign)
+- `hvac humidifier`: removed an unspecified divider line present on all
+  variants, corrected the "f" mnemonic mark, fixed the `steamexternal`
+  circle floating outside its box.
+- `hvac measuring point` (pre-dating the `location`/`messort` rework
+  above): the `atsurface`/`atmedium` underline sat almost exactly on
+  the circle's own boundary, making the two visually indistinguishable.
+- `hvac fire damper`: was a pre-W6 leftover never migrated onto the
+  redesign (still drew old ad-hoc fire-resistance hatch ticks); now
+  matches `hvac damper`'s `smoke` blade per the backlog spec.
+- `\pgfpathcircle`'s scratch-register clobbering is wider than
+  previously documented and order-dependent when the radius argument
+  itself references `\pgf@xc`/`\pgf@yc` inline -- fixed 3 affected
+  instances (`hvac humidifier` circles, `hvac damper` VAV marks).
+- `\pgfsetdash` clobbers `\pgf@xa`/`\pgf@xb` too, not just
+  `\pgf@ya`/`\pgf@yb` as the name might suggest.
+- `hvac damper`, `blade=overflow`: an arrow-tip-decorated
+  `\pgfusepath{draw}` clobbers `\pgf@xa`/`\pgf@ya`/etc. same as other
+  primitives -- the blade's pivot-dot position was computed *after*
+  such a call, producing a wildly mispositioned, oversized stray dot
+  elsewhere on the page. Also removed a dead `\pgfpathmoveto` reading
+  stale, never-reset registers left over from an earlier node.
+- `hvac damper`, `blade=switch`: a stray `\pgfya` typo (undefined
+  control sequence) and, once fixed, the revealed underlying angle bug
+  -- both diagonals sloped the same direction instead of true
+  +45°/-45°, since the box isn't square and equal `\pgf@xc`/`\pgf@yc`
+  *fractions* don't give equal absolute lengths.
+- 7 ventilation shape families (filter, moisture remover, silencer,
+  fan/pump rotor, heater, cooler, WRG heat exchanger) corrected against
+  user-supplied reference images: chevron/rotor-gap geometry, portrait
+  aspect ratio, steam-tick centring, heater-electric lightning bolt
+  alignment, and an algebraically-derived parallel-arm constraint for
+  the humidified double-chevron mark.
+
 ### Changed (2026-07-27: W6/SAMSON redesign, supersedes the ISO 14617-2 pass below)
 - Switched the package's visual language from ISO 14617-2 to **W6**
   ("Werksnorm 6: Graphische Darstellung von Anlagen der technischen

@@ -42,30 +42,23 @@
         \hvactikz@yc=\hvactikz@yb%
         \advance\hvactikz@yc by -\hvactikz@ya%
 
-        % Theta-Schleife (Kreis)
-        \pgfmathsetmacro{\hvthetarad}{0.22*\hvactikz@yc}
-        \pgfpathcircle{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@ya+0.45\hvactikz@yc}}{\hvthetarad pt}
-
-        % Theta-Querstrich
-        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.28\hvactikz@xc}{\hvactikz@ya+0.45\hvactikz@yc}}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.72\hvactikz@xc}{\hvactikz@ya+0.45\hvactikz@yc}}
-
-        % Pfeil nach oben (Wärmeabgabe)
-        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@ya+0.7\hvactikz@yc}}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@ya+0.95\hvactikz@yc}}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.42\hvactikz@xc}{\hvactikz@ya+0.82\hvactikz@yc}}
-        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@ya+0.95\hvactikz@yc}}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.58\hvactikz@xc}{\hvactikz@ya+0.82\hvactikz@yc}}
-
+        \pgfmathsetmacro{\hvactikz@fanrad}{0.35*min(\hvactikz@xc,\hvactikz@yc)}%
+        \hvactikz@rotorpath{\hvactikz@fanrad}
         \pgfusepath{draw}
+        \pgftext[at=\pgfpoint{\hvactikz@xa+0.35\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}]{\tiny $\theta$}
+        \pgfsetarrowsend{Stealth[angle'=45, scale=0.4]}
+        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.45\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}
+        \pgflineto{\pgfpoint{\hvactikz@xa+0.45\hvactikz@xc}{\hvactikz@ya+0.65\hvactikz@yc}}
+        \pgfusepath{draw}
+        \pgfsetarrowsend{}
     }
 }
 \tikzset{
     hvac heat pump/.style={
             hvac,
             shape=hvac heat pump,
-            minimum width=1.5\hvactikzunit,
-            minimum height=1.5\hvactikzunit,
+            minimum width=1\hvactikzunit,
+            minimum height=1\hvactikzunit,
         }
 }
 
@@ -77,6 +70,14 @@
 % centred (ISO's standard "fired type / direct combustion" mark, GSD 2541 --
 % reused identically for fired heaters and columns). The more composite
 % "boiler with super-heater" (17.1.3.4) was deliberately not used here.
+
+\def\hvactikz@flamebasepath{%
+    %\pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@ya}}
+    \pgfpatharc{210}{110}{0.1*\hvactikz@xc and 0.4*\hvactikz@yc}
+    \pgfpatharc{70}{-30}{0.1*\hvactikz@xc and 0.4*\hvactikz@yc}
+    \pgfpathclose
+}
+
 \pgfdeclareshape{hvac boiler}{
     \inheritsavedanchors[from=rectangle]
     \inheritanchorborder[from=rectangle]
@@ -94,22 +95,21 @@
         \pgfpathrectanglecorners{\southwest}{\northeast}
 
         \pgf@process{\southwest}%
-        \pgf@xa=\pgf@x%
-        \pgf@ya=\pgf@y%
+        \hvactikz@xa=\pgf@x%
+        \hvactikz@ya=\pgf@y%
         \pgf@process{\northeast}%
-        \pgf@xb=\pgf@x%
-        \pgf@yb=\pgf@y%
-        \pgf@xc=\pgf@xb%
-        \advance\pgf@xc by -\pgf@xa%
-        \pgf@yc=\pgf@yb%
-        \advance\pgf@yc by -\pgf@ya%
+        \hvactikz@xb=\pgf@x%
+        \hvactikz@yb=\pgf@y%
+        \hvactikz@xc=\hvactikz@xb%
+        \advance\hvactikz@xc by -\hvactikz@xa%
+        \hvactikz@yc=\hvactikz@yb%
+        \advance\hvactikz@yc by -\hvactikz@ya%
 
         % "Fired type"-Markierung: Dreieck mit Spitze nach oben
-        \pgfpathmoveto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.65\pgf@yc}}
-        \pgfpathlineto{\pgfpoint{\pgf@xa+0.35\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
-        \pgfpathlineto{\pgfpoint{\pgf@xa+0.65\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
-        \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.65\pgf@yc}}
-
+        \foreach \i in {1,...,3}{
+                \pgfpathmoveto{\pgfpoint{\hvactikz@xa+\i*0.22\hvactikz@xc}{\hvactikz@ya+0.1\hvactikz@yc}}
+                \hvactikz@flamebasepath
+            }
         \pgfusepath{draw}
     }
 }
@@ -117,8 +117,8 @@
     hvac boiler/.style={
             hvac,
             shape=hvac boiler,
-            minimum width=1.5\hvactikzunit,
-            minimum height=1.5\hvactikzunit,
+            minimum width=1\hvactikzunit,
+            minimum height=1\hvactikzunit,
         }
 }
 
@@ -161,21 +161,32 @@
         \pgf@yc=\pgf@yb%
         \advance\pgf@yc by -\pgf@ya%
 
-        \pgfpathmoveto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
-        \pgfpathlineto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.8\pgf@yc}}
+        \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@yb}}
+        \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya}}
+        %\pgfmathsetlength{\hvactikz@xa}{\pgf@xa+0.5\pgf@xc}
+        %\pgfmathsetlength{\hvactikz@ya}{\pgf@ya+0.5\pgf@yc}
+        %\pgfmathsetlength{\hvactikz@xb}{0.15\pgf@yc}
+        %\pgfpathcircle{\pgfpoint{\hvactikz@xa}{\hvactikz@ya}}{\hvactikz@xb}
+        %\pgfusepath{fill}
 
         \ifx\hvactikz@config\hvactikz@const@balancing
-            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.55\pgf@xc}{\pgf@ya+0.15\pgf@yc}}
-            \pgfpathlineto{\pgfpoint{\pgf@xa+0.7\pgf@xc}{\pgf@ya+0.3\pgf@yc}}
-            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.55\pgf@xc}{\pgf@ya+0.3\pgf@yc}}
-            \pgfpathlineto{\pgfpoint{\pgf@xa+0.7\pgf@xc}{\pgf@ya+0.15\pgf@yc}}
+            \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@ya+0.5\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa-0.15\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+            \pgfpathmoveto{\pgfpoint{\pgf@xb}{\pgf@ya+0.5\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xb+0.15\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.35\pgf@xc}{\pgf@yb}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@yb+0.35\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.65\pgf@xc}{\pgf@yb}}
+
         \fi
 
         \pgfusepath{draw}
 
         % Gefüllter Drehpunkt -- zuletzt, da \pgfpathcircle \pgf@xa/\pgf@ya
-        % intern überschreibt (siehe hvactikz.sty), nichts danach braucht sie
-        \pgfpathcircle{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}{0.06\pgf@yc}
+        \pgfmathsetlength{\hvactikz@xa}{\pgf@xa+0.5\pgf@xc}
+        \pgfmathsetlength{\hvactikz@ya}{\pgf@ya+0.5\pgf@yc}
+        \pgfmathsetlength{\hvactikz@xb}{0.15\pgf@yc}
+        \pgfpathcircle{\pgfpoint{\hvactikz@xa}{\hvactikz@ya}}{\hvactikz@xb}
         \pgfusepath{fill}
     }
 }
@@ -183,8 +194,8 @@
     hvac shutoff valve/.style={
             hvac,
             shape=hvac shutoff valve,
-            minimum width=1.5\hvactikzunit,
-            minimum height=1.5\hvactikzunit,
+            minimum width=1\hvactikzunit,
+            minimum height=0.5\hvactikzunit,
             config=general,
         }
 }
@@ -224,6 +235,93 @@
     \inheritanchor[from=rectangle]{south east}
     \inheritanchor[from=rectangle]{south west}
 
+    % Named connection anchors -- inlet is always the west port (mandatory
+    % input in every config); outlet1/outlet2/outlet3 are the remaining
+    % ports in the order given in doc/symbol-backlog-w6-samson.md (bowtie:
+    % east only; corner: south only; threeway: south, east; fourway: north,
+    % south, east). For configs with fewer than 3 outlets the unused
+    % outletN anchors still resolve (to the same point as a lower-numbered
+    % one) rather than being left undefined, since they're simply not
+    % meant to be used in that config.
+    % NOTE: unlike \southwest/\northeast (real \savedanchor macros, always
+    % callable), \west/\east/\north/\south only exist here as INHERITED
+    % ANCHORS (from \inheritanchor[from=rectangle]{west} etc.), not as bare
+    % point-macros -- \pgf@process{\west} is "Undefined control sequence."
+    % (confirmed; this pre-existing mistake is also in \hvac filter's
+    % inlet/outlet, unrelated to this shape, not touched here). So west/
+    % east/north/south are computed by hand from \southwest/\northeast
+    % below instead.
+    \anchor{inlet}{
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@yb=\pgf@y%
+        \pgf@x=\pgf@xa%
+        \pgf@y=.5\pgf@ya%
+        \advance\pgf@y by .5\pgf@yb%
+    }
+    \anchor{outlet1}{
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+        \ifx\hvactikz@config\hvactikz@const@corner
+            \pgf@x=\pgf@xa%
+            \advance\pgf@x by .5\pgf@xb%
+            \advance\pgf@x by -.5\pgf@xa%
+            \pgf@y=\pgf@ya%
+        \else\ifx\hvactikz@config\hvactikz@const@threeway
+                \pgf@x=\pgf@xa%
+                \advance\pgf@x by .5\pgf@xb%
+                \advance\pgf@x by -.5\pgf@xa%
+                \pgf@y=\pgf@ya%
+            \else\ifx\hvactikz@config\hvactikz@const@fourway
+                    \pgf@x=\pgf@xa%
+                    \advance\pgf@x by .5\pgf@xb%
+                    \advance\pgf@x by -.5\pgf@xa%
+                    \pgf@y=\pgf@yb%
+                \else
+                    \pgf@x=\pgf@xb%
+                    \pgf@y=\pgf@ya%
+                    \advance\pgf@y by .5\pgf@yb%
+                    \advance\pgf@y by -.5\pgf@ya%
+                \fi\fi\fi
+    }
+    \anchor{outlet2}{
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+        \ifx\hvactikz@config\hvactikz@const@fourway
+            \pgf@x=\pgf@xa%
+            \advance\pgf@x by .5\pgf@xb%
+            \advance\pgf@x by -.5\pgf@xa%
+            \pgf@y=\pgf@ya%
+        \else
+            \pgf@x=\pgf@xb%
+            \pgf@y=\pgf@ya%
+            \advance\pgf@y by .5\pgf@yb%
+            \advance\pgf@y by -.5\pgf@ya%
+        \fi
+    }
+    \anchor{outlet3}{
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+        \pgf@x=\pgf@xb%
+        \pgf@y=\pgf@ya%
+        \advance\pgf@y by .5\pgf@yb%
+        \advance\pgf@y by -.5\pgf@ya%
+    }
+
     \backgroundpath{
         \pgf@process{\southwest}%
         \pgf@xa=\pgf@x%
@@ -237,65 +335,93 @@
         \advance\pgf@yc by -\pgf@ya%
 
         \ifx\hvactikz@config\hvactikz@const@corner
-            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.1\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+            \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@ya+0.25\pgf@yc}}
             \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
-            \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.9\pgf@yc}}
-            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.3\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
-            \pgfpathlineto{\pgfpoint{\pgf@xa+0.65\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
-            \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.65\pgf@yc}}
-            \pgfpathlineto{\pgfpoint{\pgf@xa+0.3\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
-        \else\ifx\hvactikz@config\hvactikz@const@membrane
-            % Linkes Dreieck gefüllt zuerst zeichnen und flushen
-            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@ya+0.75\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@ya+0.25\pgf@yc}}
+            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.25\pgf@xc}{\pgf@ya}}
             \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
-            \pgfpathlineto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.8\pgf@yc}}
-            \pgfpathclose
-            \pgfusepath{fill,draw}
-            % Rechtes Dreieck offen
-            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
-            \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
-            \pgfpathlineto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.8\pgf@yc}}
-            \pgfpathlineto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.75\pgf@xc}{\pgf@ya}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa+0.25\pgf@xc}{\pgf@ya}}
         \else
             % Basis-Bowtie (allgemein/capped/balancing/threeway/fourway)
-            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
+            \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@ya+0.25\pgf@yc}}
             \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
-            \pgfpathlineto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.8\pgf@yc}}
-            \pgfpathlineto{\pgfpoint{\pgf@xa+0.2\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
-            \pgfpathmoveto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@ya+0.75\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@ya+0.25\pgf@yc}}
+            \pgfpathmoveto{\pgfpoint{\pgf@xb}{\pgf@ya+0.25\pgf@yc}}
             \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
-            \pgfpathlineto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.8\pgf@yc}}
-            \pgfpathlineto{\pgfpoint{\pgf@xa+0.8\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya+0.75\pgf@yc}}
+            \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya+0.25\pgf@yc}}
 
             \ifx\hvactikz@config\hvactikz@const@capped
+                \pgfsetarrowsend{Bracket}
                 \pgfpathmoveto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
                 \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.85\pgf@yc}}
-                \pgfpathmoveto{\pgfpoint{\pgf@xa+0.4\pgf@xc}{\pgf@ya+0.85\pgf@yc}}
-                \pgfpathlineto{\pgfpoint{\pgf@xa+0.6\pgf@xc}{\pgf@ya+0.85\pgf@yc}}
             \fi
             \ifx\hvactikz@config\hvactikz@const@balancing
-                \pgfpathmoveto{\pgfpoint{\pgf@xa+0.62\pgf@xc}{\pgf@ya+0.35\pgf@yc}}
-                \pgfpathlineto{\pgfpoint{\pgf@xa+0.7\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
-                \pgfpathmoveto{\pgfpoint{\pgf@xa+0.62\pgf@xc}{\pgf@ya+0.65\pgf@yc}}
-                \pgfpathlineto{\pgfpoint{\pgf@xa+0.7\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+                % \pgfpointintersectionoflines' OWN implementation uses
+                % \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb/\pgf@xc/\pgf@yc as ITS
+                % internal scratch space WHILE resolving its 4 point
+                % arguments (in the order #2, #1, #4, #3, not #1..#4) --
+                % confirmed by reading pgfcorepoints.code.tex. Passing
+                % point expressions that themselves reference
+                % \pgf@xa/\pgf@yc etc. directly gets silently corrupted
+                % mid-call, because an EARLIER-resolved argument's
+                % assignment into e.g. \pgf@xa clobbers what a
+                % LATER-resolved argument reads back out of \pgf@xa
+                % (confirmed empirically 2026-08-01: returned (0pt,
+                % 52.47pt) instead of the correct (-17.15pt, 8.58pt), see
+                % hvactikz.sty). Fix: resolve all 4 points into plain
+                % \pgfmathsetmacro decimal macros (no digits in the macro
+                % names -- TeX control words are letters-only) BEFORE
+                % calling \pgfpointintersectionoflines, so the call itself
+                % never reads \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb/\pgf@xc/
+                % \pgf@yc at all.
+                \pgfmathsetmacro{\hvbalpAx}{\pgf@xa}
+                \pgfmathsetmacro{\hvbalpAy}{\pgf@ya+0.75\pgf@yc}
+                \pgfmathsetmacro{\hvbalpBx}{\pgf@xa+0.5\pgf@xc}
+                \pgfmathsetmacro{\hvbalpBy}{\pgf@ya+0.5\pgf@yc}
+                \pgfmathsetmacro{\hvbalpCx}{\pgf@xa}
+                \pgfmathsetmacro{\hvbalpCy}{\pgf@ya+0.6\pgf@yc}
+                \pgfmathsetmacro{\hvbalpDx}{\pgf@xb}
+                \pgfmathsetmacro{\hvbalpDy}{\pgf@ya+0.6\pgf@yc}
+                \pgfmathsetmacro{\hvbalendx}{\pgf@xa+0.5\pgf@xc}
+                \pgfmathsetmacro{\hvbalendy}{\pgf@yb-0.2\pgf@yc}
+                \pgfpathmoveto{\pgfpointintersectionoflines
+                    {\pgfpoint{\hvbalpAx pt}{\hvbalpAy pt}}
+                    {\pgfpoint{\hvbalpBx pt}{\hvbalpBy pt}}
+                    {\pgfpoint{\hvbalpCx pt}{\hvbalpCy pt}}
+                    {\pgfpoint{\hvbalpDx pt}{\hvbalpDy pt}}}
+                \pgfpathlineto{\pgfpoint{\hvbalendx pt}{\hvbalendy pt}}
+                \pgfpathlineto{\pgfpointintersectionoflines
+                    {\pgfpoint{\hvbalpDx pt}{\hvbalpAy pt}}
+                    {\pgfpoint{\hvbalpBx pt}{\hvbalpBy pt}}
+                    {\pgfpoint{\hvbalpCx pt}{\hvbalpCy pt}}
+                    {\pgfpoint{\hvbalpDx pt}{\hvbalpDy pt}}}
             \fi
             \ifx\hvactikz@config\hvactikz@const@threeway
-                \pgfpathmoveto{\pgfpoint{\pgf@xa+0.35\pgf@xc}{\pgf@ya}}
-                \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.2\pgf@yc}}
-                \pgfpathlineto{\pgfpoint{\pgf@xa+0.65\pgf@xc}{\pgf@ya}}
-                \pgfpathlineto{\pgfpoint{\pgf@xa+0.35\pgf@xc}{\pgf@ya}}
+                \pgfpathmoveto{\pgfpoint{\pgf@xa+0.25\pgf@xc}{\pgf@ya}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.75\pgf@xc}{\pgf@ya}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.25\pgf@xc}{\pgf@ya}}
             \fi
             \ifx\hvactikz@config\hvactikz@const@fourway
-                \pgfpathmoveto{\pgfpoint{\pgf@xa+0.35\pgf@xc}{\pgf@yb}}
+                \pgfpathmoveto{\pgfpoint{\pgf@xa+0.25\pgf@xc}{\pgf@yb}}
                 \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
-                \pgfpathlineto{\pgfpoint{\pgf@xa+0.65\pgf@xc}{\pgf@yb}}
-                \pgfpathlineto{\pgfpoint{\pgf@xa+0.35\pgf@xc}{\pgf@yb}}
-                \pgfpathmoveto{\pgfpoint{\pgf@xa+0.35\pgf@xc}{\pgf@ya}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.75\pgf@xc}{\pgf@yb}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.25\pgf@xc}{\pgf@yb}}
+                \pgfpathmoveto{\pgfpoint{\pgf@xa+0.25\pgf@xc}{\pgf@ya}}
                 \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.5\pgf@yc}}
-                \pgfpathlineto{\pgfpoint{\pgf@xa+0.65\pgf@xc}{\pgf@ya}}
-                \pgfpathlineto{\pgfpoint{\pgf@xa+0.35\pgf@xc}{\pgf@ya}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.75\pgf@xc}{\pgf@ya}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.25\pgf@xc}{\pgf@ya}}
             \fi
-        \fi\fi
+            \ifx\hvactikz@config\hvactikz@const@membrane
+                \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@yb}}
+                \pgfpathlineto{\pgfpoint{\pgf@xa+0.5\pgf@xc}{\pgf@ya+0.75\pgf@yc}}
+                \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@yb}}
+            \fi
+        \fi
 
         \pgfusepath{draw}
     }
@@ -304,9 +430,164 @@
     hvac valve/.style={
             hvac,
             shape=hvac valve,
-            minimum width=1.5\hvactikzunit,
-            minimum height=1.2\hvactikzunit,
+            minimum width=0.5\hvactikzunit,
+            minimum height=0.5\hvactikzunit,
             config=general,
+        }
+}
+
+\def\hvactikz@tankbasepath{%
+    \pgfmathsetmacro{\hvvesselradx}{0.5\hvactikz@xc}
+    \pgfmathsetmacro{\hvvesselrady}{0.125\hvactikz@yc}
+    \pgfpathmoveto{\pgfpoint{\hvactikz@xa}{\hvactikz@ya+0.5*\hvvesselradx}}
+    \pgfpathlineto{\pgfpoint{\hvactikz@xa}{\hvactikz@yb-0.5*\hvvesselradx}}
+    \pgfpatharc{180}{0}{\hvvesselradx pt and \hvvesselrady pt}
+    \pgfpathlineto{\pgfpoint{\hvactikz@xb}{\hvactikz@ya+0.5*\hvvesselradx}}
+    \pgfpatharc{0}{-180}{\hvvesselradx pt and \hvvesselrady pt}
+    \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@ya}}
+    \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@ya-0.3\hvactikz@xc}}
+}
+
+% SHAPE: Pufferspeicher (parameterized: internal heat exchanger = false | true)
+% ----------------------------------------------------------------------------
+% Reference: W6 3.2 "Behälter" (90B01030): a vertical vessel with a rounded/
+% domed top and flat bottom -- the generic "Behälter" (storage vessel)
+% convention explicitly listing "Pufferspeicher" as an example use.
+% Distinguished from \hvac expansion vessel (also rounded-top/flat-bottom
+% since the W6 pass, but with an added diaphragm line) by having no
+% diaphragm mark at all in the default case.
+% With internal heat exchanger=true (90B01030 + 11W02011 "Wärmetauscher in
+% Behältern"): adds a Σ/zigzag coil mark inside the vessel (the composite
+% "buffer tank with internal heat exchanger" reading from the user's
+% CAD-name list, see doc/symbol-backlog-w6-samson.md Part D).
+%
+% NOTE: \pgfpatharc clobbers PGF's \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb scratch
+% registers (see hvactikz.sty) -- corner/size values are copied into the
+% package-private \hvactikz@xa etc. registers first.
+\pgfdeclareshape{hvac buffer tank}{
+    \inheritsavedanchors[from=rectangle]
+    \inheritanchorborder[from=rectangle]
+    \inheritanchor[from=rectangle]{center}
+    \inheritanchor[from=rectangle]{north}
+    \inheritanchor[from=rectangle]{south}
+    \inheritanchor[from=rectangle]{west}
+    \inheritanchor[from=rectangle]{east}
+    \inheritanchor[from=rectangle]{north east}
+    \inheritanchor[from=rectangle]{north west}
+    \inheritanchor[from=rectangle]{south east}
+    \inheritanchor[from=rectangle]{south west}
+
+    % Named connection anchors, at the tips of the four stub lines drawn
+    % below (bottom/left: \hvactikz@tankbasepath; upper right/lower right:
+    % the internal-hx zigzag, only actually drawn when internal heat
+    % exchanger=true -- the anchors still resolve unconditionally, they
+    % just point at bare tank wall when hx=false).
+    % Positional names, not flow-semantic ones: with internal heat
+    % exchanger=true, bottom=Heizkreis-Kaltwassereingang,
+    % left=Heizkreis-Warmwasserausgang, upper right=WE-Warmwassereingang,
+    % lower right=WE-Kaltwasserausgang. With internal heat exchanger=false
+    % there are only 2 physical connections (no separate internal coil),
+    % so bottom and left are each dual-purpose (bottom: Heizkreis-in AND
+    % WE-out; left: Heizkreis-out AND WE-in) -- a single flow-direction
+    % name per anchor would be wrong for that case.
+    \anchor{bottom}{
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@xc=\pgf@xb%
+        \advance\pgf@xc by -\pgf@xa%
+        \pgf@x=\pgf@xa%
+        \advance\pgf@x by .5\pgf@xc%
+        \pgf@y=\pgf@ya%
+        \advance\pgf@y by -.3\pgf@xc%
+    }
+    \anchor{left}{
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+        \pgf@xc=\pgf@xb%
+        \advance\pgf@xc by -\pgf@xa%
+        \pgf@yc=\pgf@yb%
+        \pgf@process{\southwest}%
+        \advance\pgf@yc by -\pgf@y%
+        \pgf@x=\pgf@xa%
+        \advance\pgf@x by -.3\pgf@xc%
+        \pgf@y=\pgf@yb%
+        \advance\pgf@y by -.25\pgf@yc%
+    }
+    \anchor{upper right}{
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+        \pgf@xc=\pgf@xb%
+        \advance\pgf@xc by -\pgf@xa%
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+        \pgf@x=\pgf@xb%
+        \advance\pgf@x by .3\pgf@xc%
+        \pgf@y=\pgf@ya%
+        \advance\pgf@y by .65\pgf@yc%
+    }
+    \anchor{lower right}{
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@yb=\pgf@y%
+        \pgf@xc=\pgf@xb%
+        \advance\pgf@xc by -\pgf@xa%
+        \pgf@yc=\pgf@yb%
+        \advance\pgf@yc by -\pgf@ya%
+        \pgf@x=\pgf@xb%
+        \advance\pgf@x by .3\pgf@xc%
+        \pgf@y=\pgf@ya%
+        \advance\pgf@y by .35\pgf@yc%
+    }
+
+    \backgroundpath{
+        \pgf@process{\southwest}%
+        \hvactikz@xa=\pgf@x%
+        \hvactikz@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \hvactikz@xb=\pgf@x%
+        \hvactikz@yb=\pgf@y%
+        \hvactikz@xc=\hvactikz@xb%
+        \advance\hvactikz@xc by -\hvactikz@xa%
+        \hvactikz@yc=\hvactikz@yb%
+        \advance\hvactikz@yc by -\hvactikz@ya%
+
+        % Gerade Seiten + Halbkreis-Kappe oben, flacher Boden unten
+        \hvactikz@tankbasepath
+
+        % Interner Wärmetauscher (Σ/Zickzack-Spirale, 11W02011)
+        \ifx\hvactikz@internalhx\hvactikz@const@true
+            \pgfpathmoveto{\pgfpoint{\hvactikz@xb+0.3\hvactikz@xc}{\hvactikz@ya+0.65\hvactikz@yc}}
+            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.35\hvactikz@xc}{\hvactikz@ya+0.65\hvactikz@yc}}
+            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.65\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}
+            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.35\hvactikz@xc}{\hvactikz@ya+0.35\hvactikz@yc}}
+            \pgfpathlineto{\pgfpoint{\hvactikz@xb+0.3\hvactikz@xc}{\hvactikz@ya+0.35\hvactikz@yc}}
+            \pgfusepath{draw}
+        \fi
+
+        \pgfpathmoveto{\pgfpoint{\hvactikz@xa}{\hvactikz@yb-0.25\hvactikz@yc}}
+        \pgfpathlineto{\pgfpoint{\hvactikz@xa-0.3\hvactikz@xc}{\hvactikz@yb-0.25\hvactikz@yc}}
+    }
+}
+\tikzset{
+    hvac buffer tank/.style={
+            hvac,
+            shape=hvac buffer tank,
+            minimum width=0.5\hvactikzunit,
+            minimum height=1\hvactikzunit,
+            internal heat exchanger=false,
         }
 }
 
@@ -335,6 +616,20 @@
     \inheritanchor[from=rectangle]{south east}
     \inheritanchor[from=rectangle]{south west}
 
+    \anchor{bottom}{
+        \pgf@process{\southwest}%
+        \pgf@xa=\pgf@x%
+        \pgf@ya=\pgf@y%
+        \pgf@process{\northeast}%
+        \pgf@xb=\pgf@x%
+        \pgf@xc=\pgf@xb%
+        \advance\pgf@xc by -\pgf@xa%
+        \pgf@x=\pgf@xa%
+        \advance\pgf@x by .5\pgf@xc%
+        \pgf@y=\pgf@ya%
+        \advance\pgf@y by -.3\pgf@xc%
+    }
+
     \backgroundpath{
         \pgf@process{\southwest}%
         \hvactikz@xa=\pgf@x%
@@ -348,17 +643,22 @@
         \advance\hvactikz@yc by -\hvactikz@ya%
 
         % Gerade Seiten + Halbkreis-Kappe oben, flacher Boden unten
-        \pgfmathsetmacro{\hvvesselrad}{0.5*\hvactikz@xc}
-        \pgfpathmoveto{\pgfpoint{\hvactikz@xa}{\hvactikz@ya}}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xa}{\hvactikz@yb-0.5\hvactikz@xc}}
-        \pgfpatharc{180}{0}{\hvvesselrad pt}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xb}{\hvactikz@ya}}
-        \pgfpathclose
-        \pgfusepath{draw}
+        \hvactikz@tankbasepath
 
-        % Membran (Diaphragma) nahe der Oberkante
-        \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.15\hvactikz@xc}{\hvactikz@yb-0.25\hvactikz@yc}}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.85\hvactikz@xc}{\hvactikz@yb-0.25\hvactikz@yc}}
+        \ifx\hvactikz@type\hvactikz@const@compressedair
+            \pgfpathmoveto{\pgfpoint{\hvactikz@xa}{\hvactikz@ya+0.5\hvactikz@yc}}
+            \pgfpathlineto{\pgfpoint{\hvactikz@xb}{\hvactikz@ya+0.5\hvactikz@yc}}
+            \pgfpathmoveto{\pgfpoint{\hvactikz@xb+0.33\hvactikz@xc}{\hvactikz@ya+0.65\hvactikz@yc}}
+            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.165\hvactikz@xc}{\hvactikz@ya+0.65\hvactikz@yc}}
+            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.33\hvactikz@xc}{\hvactikz@ya+0.51\hvactikz@yc}}
+            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.5\hvactikz@xc}{\hvactikz@ya+0.65\hvactikz@yc}}
+        \else\ifx\hvactikz@type\hvactikz@const@membrane
+                % Membran (Diaphragma) nahe der Oberkante
+                \pgfpathmoveto{\pgfpoint{\hvactikz@xa}{\hvactikz@ya+0.5\hvactikz@yc}}
+                \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.33\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}
+                \pgfpatharc{180}{0}{0.33*\hvvesselradx pt and 0.5*\hvvesselrady pt}
+                \pgfpathlineto{\pgfpoint{\hvactikz@xb}{\hvactikz@ya+0.5\hvactikz@yc}}
+            \fi\fi
         \pgfusepath{draw}
     }
 }
@@ -366,8 +666,9 @@
     hvac expansion vessel/.style={
             hvac,
             shape=hvac expansion vessel,
-            minimum width=1\hvactikzunit,
-            minimum height=2\hvactikzunit,
+            minimum width=0.5\hvactikzunit,
+            minimum height=1\hvactikzunit,
+            type=membrane,
         }
 }
 
@@ -409,21 +710,44 @@
         \pgf@yc=\pgf@yb%
         \advance\pgf@yc by -\pgf@ya%
 
-        % Feine vertikale Schraffur über die gesamte Länge
-        \foreach \i in {1,...,9}{
-                \pgfpathmoveto{\pgfpoint{\pgf@xa+\i*0.1\pgf@xc}{\pgf@ya+0.15\pgf@yc}}
-                \pgfpathlineto{\pgfpoint{\pgf@xa+\i*0.1\pgf@xc}{\pgf@ya+0.85\pgf@yc}}
-            }
+        \ifx\hvactikz@radiatortype\hvactikz@const@panel
+            \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@yb}}
+            \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya}}
+            \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@ya}}
+            \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@yb}}
+        \fi
+
+        \ifx\hvactikz@radiatortype\hvactikz@const@radiator
+            % Feine vertikale Schraffur über die gesamte Länge
+            \foreach \i in {1,...,19}{
+                    \pgfpathmoveto{\pgfpoint{\pgf@xa+\i*0.05\pgf@xc}{\pgf@ya}}
+                    \pgfpathlineto{\pgfpoint{\pgf@xa+\i*0.05\pgf@xc}{\pgf@yb}}
+                }
+        \fi
+
+        \ifx\hvactikz@radiatortype\hvactikz@const@convection
+            % Feine vertikale Schraffur über die gesamte Länge
+            \foreach \i in {1,...,19}{
+                    \pgfpathmoveto{\pgfpoint{\pgf@xa+\i*0.05\pgf@xc}{\pgf@ya}}
+                    \pgfpathlineto{\pgfpoint{\pgf@xa+\i*0.05\pgf@xc}{\pgf@yb}}
+                }
+            % Feine horizontale Schraffur über die gesamte Länge
+            \foreach \i in {1,...,2}{
+                    \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@ya+\i*0.33\pgf@yc}}
+                    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya+\i*0.33\pgf@yc}}
+                }
+        \fi
 
         \pgfusepath{draw}
+
     }
 }
 \tikzset{
     hvac radiator/.style={
             hvac,
             shape=hvac radiator,
-            minimum width=3\hvactikzunit,
-            minimum height=0.6\hvactikzunit,
+            minimum width=2\hvactikzunit,
+            minimum height=0.25\hvactikzunit,
         }
 }
 
@@ -464,7 +788,10 @@
         \hvactikz@yc=\hvactikz@yb%
         \advance\hvactikz@yc by -\hvactikz@ya%
 
-        \hvactikz@rotorpath
+        % Kreis verkleinert innerhalb des Quadrats, wie bei \hvac fan mit
+        % housing=true (90P01000 wird stets mit Gehäuse gezeichnet)
+        \pgfmathsetmacro{\hvactikz@fanrad}{0.35*min(\hvactikz@xc,\hvactikz@yc)}%
+        \hvactikz@rotorpath{\hvactikz@fanrad}
 
         \pgfusepath{draw}
     }
@@ -473,8 +800,8 @@
     hvac pump/.style={
             hvac,
             shape=hvac pump,
-            minimum width=1.5\hvactikzunit,
-            minimum height=1.5\hvactikzunit,
+            minimum width=1\hvactikzunit,
+            minimum height=1\hvactikzunit,
         }
 }
 
@@ -488,8 +815,8 @@
     hvac mixing valve/.style={
             hvac,
             shape=hvac valve,
-            minimum width=1.5\hvactikzunit,
-            minimum height=1.2\hvactikzunit,
+            minimum width=0.5\hvactikzunit,
+            minimum height=0.5\hvactikzunit,
             config=threeway,
         }
 }
@@ -504,80 +831,20 @@
     hvac heat meter/.style={
             hvac,
             shape=hvac measuring point,
-            minimum width=1.2\hvactikzunit,
+            % width MUST stay at 2*R*height, where R is the radius
+            % fraction `hvac measuring point` uses internally (currently
+            % 0.3, see the CORRECTED 2026-08-18 comment on that shape in
+            % hvactikz-control.code.tex) -- the radius is derived from
+            % each node's OWN current height, not a package-wide
+            % constant, so a mismatched width/height ratio here (the
+            % previous 1.2/1.2 square, missed when the base shape's own
+            % default was corrected the same day) reproduces the same
+            % "never reaches a true circle" bug as an empty-text `hvac
+            % measuring point` would with an inconsistent width. At
+            % height=1.2\hvactikzunit, width = 2*0.3*1.2 = 0.72.
+            minimum width=0.72\hvactikzunit,
             minimum height=1.2\hvactikzunit,
-            location=atmedium,
+            location=medium,
         }
 }
 
-% SHAPE: Pufferspeicher (parameterized: internal heat exchanger = false | true)
-% ----------------------------------------------------------------------------
-% Reference: W6 3.2 "Behälter" (90B01030): a vertical vessel with a rounded/
-% domed top and flat bottom -- the generic "Behälter" (storage vessel)
-% convention explicitly listing "Pufferspeicher" as an example use.
-% Distinguished from \hvac expansion vessel (also rounded-top/flat-bottom
-% since the W6 pass, but with an added diaphragm line) by having no
-% diaphragm mark at all in the default case.
-% With internal heat exchanger=true (90B01030 + 11W02011 "Wärmetauscher in
-% Behältern"): adds a Σ/zigzag coil mark inside the vessel (the composite
-% "buffer tank with internal heat exchanger" reading from the user's
-% CAD-name list, see doc/symbol-backlog-w6-samson.md Part D).
-%
-% NOTE: \pgfpatharc clobbers PGF's \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb scratch
-% registers (see hvactikz.sty) -- corner/size values are copied into the
-% package-private \hvactikz@xa etc. registers first.
-\pgfdeclareshape{hvac buffer tank}{
-    \inheritsavedanchors[from=rectangle]
-    \inheritanchorborder[from=rectangle]
-    \inheritanchor[from=rectangle]{center}
-    \inheritanchor[from=rectangle]{north}
-    \inheritanchor[from=rectangle]{south}
-    \inheritanchor[from=rectangle]{west}
-    \inheritanchor[from=rectangle]{east}
-    \inheritanchor[from=rectangle]{north east}
-    \inheritanchor[from=rectangle]{north west}
-    \inheritanchor[from=rectangle]{south east}
-    \inheritanchor[from=rectangle]{south west}
-
-    \backgroundpath{
-        \pgf@process{\southwest}%
-        \hvactikz@xa=\pgf@x%
-        \hvactikz@ya=\pgf@y%
-        \pgf@process{\northeast}%
-        \hvactikz@xb=\pgf@x%
-        \hvactikz@yb=\pgf@y%
-        \hvactikz@xc=\hvactikz@xb%
-        \advance\hvactikz@xc by -\hvactikz@xa%
-        \hvactikz@yc=\hvactikz@yb%
-        \advance\hvactikz@yc by -\hvactikz@ya%
-
-        % Gerade Seiten + Halbkreis-Kappe oben, flacher Boden unten
-        \pgfmathsetmacro{\hvbufferrad}{0.5*\hvactikz@xc}
-        \pgfpathmoveto{\pgfpoint{\hvactikz@xa}{\hvactikz@ya}}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xa}{\hvactikz@yb-0.5\hvactikz@xc}}
-        \pgfpatharc{180}{0}{\hvbufferrad pt}
-        \pgfpathlineto{\pgfpoint{\hvactikz@xb}{\hvactikz@ya}}
-        \pgfpathclose
-        \pgfusepath{draw}
-
-        % Interner Wärmetauscher (Σ/Zickzack-Spirale, 11W02011)
-        \ifx\hvactikz@internalhx\hvactikz@const@true
-            \pgfpathmoveto{\pgfpoint{\hvactikz@xa+0.25\hvactikz@xc}{\hvactikz@ya+0.65\hvactikz@yc}}
-            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.75\hvactikz@xc}{\hvactikz@ya+0.65\hvactikz@yc}}
-            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.25\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}
-            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.75\hvactikz@xc}{\hvactikz@ya+0.5\hvactikz@yc}}
-            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.25\hvactikz@xc}{\hvactikz@ya+0.35\hvactikz@yc}}
-            \pgfpathlineto{\pgfpoint{\hvactikz@xa+0.75\hvactikz@xc}{\hvactikz@ya+0.35\hvactikz@yc}}
-            \pgfusepath{draw}
-        \fi
-    }
-}
-\tikzset{
-    hvac buffer tank/.style={
-            hvac,
-            shape=hvac buffer tank,
-            minimum width=1\hvactikzunit,
-            minimum height=2\hvactikzunit,
-            internal heat exchanger=false,
-        }
-}

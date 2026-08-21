@@ -26,9 +26,9 @@
 \hvactikzunit=1cm
 
 \pgfkeys{
-    /hvactikz/.cd,
-    unit/.code={\setlength{\hvactikzunit}{#1}},
-    unit=1cm,
+      /hvactikz/.cd,
+      unit/.code={\setlength{\hvactikzunit}{#1}},
+      unit=1cm,
 }
 
 % Shape-private scratch registers. PGF's own \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb
@@ -46,12 +46,84 @@
 % still reference \pgf@xa/\pgf@xc (e.g. two rectangles in one shape,
 % \pgfdeclareshape{hvac heat meter}) reads back the first call's leftover
 % value instead of the shape's real corner -- both rectangles ended up
-% drawn far outside the node until fixed. Any shape using \pgfpathcurveto,
-% \pgfpathcircle, \pgfpatharc, or \pgfpathrectanglecorners (with non-anchor,
-% expression-based corner arguments) more than once must copy ALL corner/
-% size values it still needs afterwards into these package-private
-% registers first, and never re-read \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb/
-% \pgf@xc/\pgf@yc after such a call.
+% drawn far outside the node until fixed. \pgfsetdash ALSO clobbers
+% \pgf@xa/\pgf@xb (confirmed empirically 2026-07-28, resetting both to 0pt
+% -- \pgf@ya/\pgf@yb/\pgf@xc/\pgf@yc were unaffected in testing, but treat
+% the whole set as unsafe on principle): \pgfdeclareshape{hvac moisture
+% remover}'s dashed shaft silently broke a later chevron that still read
+% \pgf@xa/\pgf@xb until switched to the package-private registers.
+%
+% \pgfpathcircle's clobbering is WIDER than \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb
+% and order-dependent in a way that can look safe in isolation and still be
+% broken: confirmed empirically 2026-07-28 that a call whose RADIUS
+% argument references \pgf@yc/\pgf@xc inline (e.g.
+% "\pgfpathcircle{\pgfpoint{\pgf@xa+.2\pgf@xc}{...}}{0.12\pgf@yc}") can end
+% up with the wrong RADIUS even though the CENTRE point comes out correct
+% -- \pgf@yc gets overwritten sometime between the two arguments being
+% resolved. This did NOT reproduce with only 2-3 sibling nodes in a test
+% file, only with the FULL ~7-node sequence matching the real reference
+% doc (\pgfdeclareshape{hvac humidifier}'s `zentrifugal` variant: circle
+% rendered ~3x too large, spilling outside the node, while a `\typeout` of
+% \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb/\pgf@xc/\pgf@yc taken immediately before
+% the call showed all six values were already correct at that point) --
+% treat this as generally UNRELIABLE rather than trying to track exactly
+% which sibling sequences trigger it. `hvac shutoff valve`'s pivot dot is
+% the one place in the package that still writes this pattern inline and
+% is genuinely fine, because it is the LAST drawing operation in its shape
+% with nothing downstream depending on \pgf@xa/\pgf@xc/\pgf@yc afterwards
+% -- everywhere else, precompute the centre AND radius into these
+% package-private registers (via \pgfmathsetlength) BEFORE calling
+% \pgfpathcircle, so the call itself never reads \pgf@xa/\pgf@ya/\pgf@xb/
+% \pgf@yb/\pgf@xc/\pgf@yc at all.
+%
+% \pgfsetarrowsstart/\pgfsetarrowsend (arrows.meta tips) have TWO separate
+% failure modes, both confirmed empirically 2026-07-29 in
+% \pgfdeclareshape{hvac damper}'s `overflow` blade:
+% (a) if a box outline from \pgfpathrectanglecorners is still pending
+%     (undrawn) in the current path when \pgfusepath{draw} finally fires
+%     with an arrow tip active, the leftover closed rectangle subpath
+%     confuses PGF's tip placement and the arrow tip silently fails to
+%     render at all (no error, just missing ink) -- always
+%     \pgfusepath{draw} the box (and anything else already pending)
+%     BEFORE calling \pgfsetarrowsstart/end, so the arrow-decorated
+%     \pgfusepath{draw} only ever strokes the one open segment that needs
+%     the tip.
+% (b) \pgfusepath{draw} itself, while an arrow tip is active, ALSO
+%     clobbers \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb/\pgf@xc/\pgf@yc -- a
+%     \typeout taken right after such a call showed garbage (including a
+%     NEGATIVE radius fed into a later \pgfpathcircle). Precompute
+%     anything you still need afterwards into the package-private
+%     registers BEFORE the arrow-decorated \pgfusepath{draw}, not after.
+%
+% \pgfpointintersectionoflines{p1}{p2}{p3}{p4} is WORSE than all of the
+% above: reading its actual source (pgfcorepoints.code.tex, not guessing)
+% shows it uses \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb/\pgf@xc/\pgf@yc as ITS OWN
+% internal scratch space WHILE STILL RESOLVING ITS OWN ARGUMENTS, in the
+% order #2, #1, #4, #3 (not #1..#4). If your point expressions for p1..p4
+% reference \pgf@xa/\pgf@yc etc. directly -- the normal way every shape in
+% this package builds points -- the function's internal write to e.g.
+% \pgf@xa while resolving p2 silently corrupts what p1's expression reads
+% back out of \pgf@xa moments later, INSIDE THE SAME CALL. Confirmed
+% empirically 2026-08-01 in \pgfdeclareshape{hvac valve}'s `balancing`
+% config: a before/after \typeout of all six registers showed NO change at
+% all (the corruption is transient, mid-call, not a lasting clobber), yet
+% the returned point was still wrong ((0pt, 52.47pt) instead of the
+% hand-calculated (-17.15pt, 8.58pt)). Fix: resolve all 4 points into
+% plain \pgfmathsetmacro decimal macros FIRST (letters-only names --
+% digits inside a control word don't parse as one token, e.g. \hvbalp1x
+% fails), then build \pgfpoint{...} from those macros, so the call itself
+% never reads \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb/\pgf@xc/\pgf@yc at all -- the
+% same "precompute into private storage first" principle as everything
+% else here, just with an extra reason why it's non-negotiable for this
+% specific primitive.
+%
+% Any shape using \pgfpathcurveto, \pgfpathcircle, \pgfpatharc,
+% \pgfpathrectanglecorners (with non-anchor, expression-based corner
+% arguments) more than once, \pgfsetdash, \pgfsetarrowsstart/end, or
+% \pgfpointintersectionoflines, must copy ALL corner/size values it still
+% needs afterwards (or, for \pgfpointintersectionoflines, the point
+% arguments themselves) into safe storage first, and never re-read
+% \pgf@xa/\pgf@ya/\pgf@xb/\pgf@yb/\pgf@xc/\pgf@yc after/during such a call.
 \newdimen\hvactikz@xa
 \newdimen\hvactikz@ya
 \newdimen\hvactikz@xb
@@ -119,6 +191,7 @@
 \def\hvactikz@const@louvresame{louvresame}
 \def\hvactikz@const@louvreopposed{louvreopposed}
 \def\hvactikz@const@check{check}
+\def\hvactikz@const@switch{switch}
 \def\hvactikz@const@overflow{overflow}
 % hvac valve (config) -- reuses \hvactikz@const@general for the plain
 % bowtie; \hvac shutoff valve also reuses \hvactikz@const@balancing for its
@@ -129,34 +202,88 @@
 \def\hvactikz@const@threeway{threeway}
 \def\hvactikz@const@fourway{fourway}
 \def\hvactikz@const@membrane{membrane}
-% hvac measuring point (location)
-\def\hvactikz@const@atmedium{atmedium}
-\def\hvactikz@const@atsurface{atsurface}
+% hvac expansion vessel type
+\def\hvactikz@const@compressedair{compressed air}
+\def\hvactikz@const@membrane{membrane}
+% hvac radiator type
+\def\hvactikz@const@panel{panel}
+\def\hvactikz@const@convection{convection}
+\def\hvactikz@const@radiator{radiator}
+% hvac measuring point (location) -- renamed 2026-08-11 from
+% atmedium/atsurface to medium/surface (shorter, matches the user's own
+% terminology); default style + all call sites updated to match, see
+% hvactikz-control.code.tex and hvactikz-heating.code.tex (`hvac heat
+% meter`).
+\def\hvactikz@const@medium{medium}
+\def\hvactikz@const@surface{surface}
+% hvac measuring point (messort, DIN 19227 Teil 1): vor Ort (default, no
+% mark) | Schaltschrank (single underline under the Kennbuchstaben) | Warte
+% (double underline). Added 2026-08-11.
+\def\hvactikz@const@vorort{vor ort}
+\def\hvactikz@const@schaltschrank{schaltschrank}
+\def\hvactikz@const@warte{warte}
 
 \pgfkeys{
-    /tikz/medium/.store in=\hvactikz@medium,
-    /tikz/blade/.store in=\hvactikz@blade,
-    /tikz/vordruckausgleich/.store in=\hvactikz@vordruckausgleich,
-    /tikz/hilfsenergie/.store in=\hvactikz@hilfsenergie,
-    /tikz/config/.store in=\hvactikz@config,
-    /tikz/housing/.store in=\hvactikz@housing,
-    /tikz/variant/.store in=\hvactikz@variant,
-    /tikz/humidifier type/.store in=\hvactikz@humidifiertype,
-    /tikz/internal heat exchanger/.store in=\hvactikz@internalhx,
-    /tikz/location/.store in=\hvactikz@location,
+      /tikz/medium/.store in=\hvactikz@medium,
+      /tikz/blade/.store in=\hvactikz@blade,
+      /tikz/vordruckausgleich/.store in=\hvactikz@vordruckausgleich,
+      /tikz/hilfsenergie/.store in=\hvactikz@hilfsenergie,
+      /tikz/config/.store in=\hvactikz@config,
+      /tikz/housing/.store in=\hvactikz@housing,
+      /tikz/humidifier type/.store in=\hvactikz@humidifiertype,
+      /tikz/internal heat exchanger/.store in=\hvactikz@internalhx,
+      /tikz/type/.store in=\hvactikz@type,
+      /tikz/radiator type/.store in=\hvactikz@radiatortype,
+      /tikz/location/.store in=\hvactikz@location,
+      /tikz/messort/.store in=\hvactikz@messort,
+}
+% `hvac heat exchanger`'s variant key also switches the node's own size:
+% general/crossflow/rotary use a square box, steam/plate use the same
+% portrait box as `hvac heater` (see hvactikz-ventilation.code.tex) --
+% applied here, not left to the caller, since it must happen automatically
+% whenever a node switches variant.
+\pgfkeys{
+      /tikz/variant/.code={%
+                  \def\hvactikz@variant{#1}%
+                  \ifx\hvactikz@variant\hvactikz@const@steam
+                        \tikzset{minimum width=0.5\hvactikzunit, minimum height=1\hvactikzunit}%
+                  \fi
+                  \ifx\hvactikz@variant\hvactikz@const@plate
+                        \tikzset{minimum width=0.5\hvactikzunit, minimum height=1\hvactikzunit}%
+                  \fi
+            },
 }
 
 % ============================================================================
 % BASE STYLE
 % ============================================================================
 
+% \tiny is the smallest standard LaTeX size command (usually 5pt at a
+% 10pt document base) -- since \hvac measuring point's Kennbuchstaben/
+% EMSR-Nummer are the only real user-supplied text this package draws
+% (most shapes have no text at all), and that text has to fit inside a
+% small circle, a smaller-than-\tiny custom size is defined here as one
+% central, adjustable control point rather than hardcoding a raw
+% \fontsize call in the base style directly.
+% Plain Computer Modern only ships in a fixed set of discrete sizes (5,
+% 6, 7, 8, 9, 10, 12, ...pt) -- a raw \fontsize below 5pt just gets
+% silently substituted back up to 5pt (identical to \tiny, confirmed via
+% a "Font shape ... not available" warning when this was first tried).
+% Latin Modern (lmr) is a scalable replacement covering the exact same
+% glyphs at ANY point size cleanly. Switched to LOCALLY (via
+% \fontfamily, not \RequirePackage{lmodern}) so this only affects
+% in-diagram text where \hvactikzfont is actually used, not the host
+% document's own default font.
+\newcommand{\hvactikzfont}{\fontfamily{lmr}\selectfont\fontsize{4pt}{4.5pt}\selectfont}
+
 \tikzset{
-    hvac/.style={
-            draw,
-            thick,
-            line cap=rect,
-            line join=miter
-        }
+      hvac/.style={
+                  draw,
+                  thin,
+                  line cap=rect,
+                  line join=miter,
+                  font=\hvactikzfont
+            }
 }
 
 % ============================================================================
