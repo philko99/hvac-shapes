@@ -143,8 +143,10 @@
 % path-switching, which would otherwise leak into a node's later options).
 %
 % Convention:
-%   1. Register the key once, package-wide, with `.store in`:
-%        \pgfkeys{/tikz/medium/.store in=\hvactikz@medium}
+%   1. Register the key once, package-wide, as a `.code` key doing a
+%      `\global\def` (NOT plain `.store in`, see the CORRECTED note
+%      below):
+%        \pgfkeys{/tikz/medium/.code={\global\def\hvactikz@medium{#1}}}
 %      (shared across families where the same word means the same thing,
 %      e.g. `medium` for heater/cooler/WRG; family-specific names otherwise,
 %      e.g. `blade`, `vordruckausgleich`, `hilfsenergie`, `config`.)
@@ -223,19 +225,43 @@
 \def\hvactikz@const@schaltschrank{schaltschrank}
 \def\hvactikz@const@warte{warte}
 
+% CORRECTED 2026-08-22 (bug report from another session using the
+% package in the M11 thesis, `hvac valve, config=threeway`): plain
+% `.store in=\macro` performs a LOCAL `\def`, scoped to the current
+% node's own option-processing group -- it does NOT actually deliver
+% the "otherwise silently inherits the previous node's value" behaviour
+% the convention above has always documented/relied on. That happens to
+% not matter for plain `\backgroundpath` reads, since backgroundpath
+% runs while the node's own group is still open, but it silently BREAKS
+% any named `\anchor{...}` that branches on one of these keys and is
+% then queried from a SEPARATE, later command (e.g. `(v1.outlet1)` in a
+% `\draw` after the node is already fully placed) -- by then the node's
+% own group has closed and the macro has reverted to empty/whatever it
+% was before, so the `\ifx` comparison always falls through to the
+% generic/default branch. Confirmed via `\typeout` tracing
+% `\hvactikz@config` from inside `hvac valve`'s `\anchor{outlet1}`: it
+% read back empty even though the node was declared with
+% `config=threeway` moments earlier. Switched every key here from
+% `.store in` to a `.code` key doing an explicit `\global\def` instead,
+% which fixes this for `hvac valve`'s `outlet1`/`outlet2` (the only
+% anchors currently branching on one of these keys) and for any future
+% shape/anchor that does the same -- `\global` here does not change
+% behavior for the common case (each style still sets its own explicit
+% default first, per point 2 above, so one node's value never leaks
+% into a DIFFERENT shape that doesn't override the key).
 \pgfkeys{
-      /tikz/medium/.store in=\hvactikz@medium,
-      /tikz/blade/.store in=\hvactikz@blade,
-      /tikz/vordruckausgleich/.store in=\hvactikz@vordruckausgleich,
-      /tikz/hilfsenergie/.store in=\hvactikz@hilfsenergie,
-      /tikz/config/.store in=\hvactikz@config,
-      /tikz/housing/.store in=\hvactikz@housing,
-      /tikz/humidifier type/.store in=\hvactikz@humidifiertype,
-      /tikz/internal heat exchanger/.store in=\hvactikz@internalhx,
-      /tikz/type/.store in=\hvactikz@type,
-      /tikz/radiator type/.store in=\hvactikz@radiatortype,
-      /tikz/location/.store in=\hvactikz@location,
-      /tikz/messort/.store in=\hvactikz@messort,
+      /tikz/medium/.code={\global\def\hvactikz@medium{#1}},
+      /tikz/blade/.code={\global\def\hvactikz@blade{#1}},
+      /tikz/vordruckausgleich/.code={\global\def\hvactikz@vordruckausgleich{#1}},
+      /tikz/hilfsenergie/.code={\global\def\hvactikz@hilfsenergie{#1}},
+      /tikz/config/.code={\global\def\hvactikz@config{#1}},
+      /tikz/housing/.code={\global\def\hvactikz@housing{#1}},
+      /tikz/humidifier type/.code={\global\def\hvactikz@humidifiertype{#1}},
+      /tikz/internal heat exchanger/.code={\global\def\hvactikz@internalhx{#1}},
+      /tikz/type/.code={\global\def\hvactikz@type{#1}},
+      /tikz/radiator type/.code={\global\def\hvactikz@radiatortype{#1}},
+      /tikz/location/.code={\global\def\hvactikz@location{#1}},
+      /tikz/messort/.code={\global\def\hvactikz@messort{#1}},
 }
 % `hvac heat exchanger`'s variant key also switches the node's own size:
 % general/crossflow/rotary use a square box, steam/plate use the same
